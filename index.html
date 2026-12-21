@@ -927,7 +927,12 @@
             const validIds = new Set(state.orders.map(o => o.id));
             state.payments = parsed.payments.filter(p => validIds.has(p.orderId));
           }
-          if (parsed.config) state.config = Object.assign(state.config, parsed.config);
+          if (parsed.config) {
+            state.config = Object.assign(state.config, parsed.config);
+            if (!state.config.cashfreeUrl || state.config.cashfreeUrl.includes("seetubook-pro") || state.config.cashfreeUrl.includes("code=tailorbook-pro")) {
+              state.config.cashfreeUrl = "https://payments.cashfree.com/forms/tailorbook-pro";
+            }
+          }
         }
         const savedLang = localStorage.getItem("tb_lang");
         if (savedLang === "en" || savedLang === "ta") state.lang = savedLang;
