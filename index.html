@@ -69,17 +69,18 @@
           <span data-i18n="btnSignInGoogle">Already have an account? (Sign in)</span>
         </button>
 
-        <button id="btnDemoPreview" type="button" class="w-full py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#4a102a] font-extrabold text-xs flex items-center justify-center gap-2 transition">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span data-i18n="btnDemoMode">Try Live Demo Shop (Instant Preview)</span>
-        </button>
       </div>
+
+      <div id="authErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-xl leading-relaxed"></div>
 
       <p class="text-[11px] text-center text-slate-500" data-i18n="authOneTimeNote">One-time login — next time app opens straight into your TailorBook.</p>
 
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-        <span id="deviceIdText">Device: TB-INIT</span>
-        <button id="openAdminLoginBtn" type="button" class="font-bold text-slate-600 hover:text-[#4a102a] underline" data-i18n="btnAdmin">Admin</button>
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span id="deviceIdText" class="truncate">Device: TB-INIT</span>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="btnDemoPreview" type="button" class="font-bold text-amber-700 hover:text-[#4a102a] underline" data-i18n="btnDemoShort">Demo</button>
+          <button id="openAdminLoginBtn" type="button" class="font-bold text-slate-600 hover:text-[#4a102a] underline" data-i18n="btnAdmin">Admin</button>
+        </div>
       </div>
     </div>
   </section>
@@ -152,6 +153,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="hdrDemoLogoutBtn" type="button" class="hidden bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span data-i18n="btnLogoutShort">Exit</span>
+          </button>
           <button id="hdrProBtn" type="button" class="gold-btn text-[11px] font-black px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
             <i data-lucide="crown" class="w-3.5 h-3.5"></i>
             <span id="hdrProPrice">₹299</span>
@@ -469,6 +474,40 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ONE-TIME PLAN PICKER (BASIC vs PRO) ==================== -->
+  <div id="planModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-[#4a102a] text-[11px] font-extrabold" data-i18n="planModalBadge">One-Time Setup • Choose Your Plan</div>
+        <h3 class="font-black text-lg text-[#4a102a]" data-i18n="planModalTitle">Start Your TailorBook</h3>
+        <p class="text-xs text-slate-500" data-i18n="planModalSub">You can upgrade to PRO anytime after 20 free customers.</p>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Basic Free Plan -->
+        <button id="chooseBasicBtn" type="button" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-[#4a102a] bg-slate-50 transition space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-slate-900" data-i18n="planBasicTitle">Basic Plan (FREE)</span>
+            <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">₹0</span>
+          </div>
+          <p class="text-xs text-slate-600" data-i18n="planBasicDesc">Up to 20 customers free • Measurements, Fabric Photo, Status Tracker &amp; WhatsApp Bill.</p>
+        </button>
+
+        <!-- PRO Plan -->
+        <button id="chooseProBtn" type="button" class="w-full text-left p-4 rounded-2xl border-2 border-amber-400 plum-bg text-white shadow-lg transition space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+              <span data-i18n="planProTitle">PRO Plan (Unlimited)</span>
+            </span>
+            <span id="planProPriceTag" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-300 text-[#4a102a]">₹299 / Year</span>
+          </div>
+          <p class="text-xs text-amber-100/90" data-i18n="planProDesc">Unlimited customers &amp; orders • Instant Auto-Activation • Priority Support.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: PRO UPGRADE (₹299 / YEAR) ==================== -->
   <div id="proModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
@@ -488,7 +527,7 @@
         <div id="proModalPrice" class="text-3xl font-black text-amber-300">₹299 / Year</div>
       </div>
 
-      <a id="cashfreeProLink" href="https://payments.cashfree.com/forms?code=seetubook-pro" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg">
+      <a id="cashfreeProLink" href="https://payments.cashfree.com/forms?code=tailorbook-pro" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg">
         <i data-lucide="credit-card" class="w-4 h-4"></i>
         <span data-i18n="btnPayNow">Pay ₹299 via Cashfree / UPI</span>
       </a>
@@ -541,7 +580,7 @@
             <input id="admPrice" type="number" value="299" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
             <button type="submit" class="py-2 rounded-xl gold-btn font-extrabold text-xs">Save Config</button>
           </div>
-          <input id="admCashfreeUrl" type="url" value="https://payments.cashfree.com/forms?code=seetubook-pro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input id="admCashfreeUrl" type="url" value="https://payments.cashfree.com/forms?code=tailorbook-pro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </form>
         <div class="space-y-2">
           <div class="text-xs font-extrabold text-slate-700">Registered Tailor Shops (Cloud)</div>
@@ -586,7 +625,7 @@
       user: null, // { uid, email, shopName, shopType, shopPhone, shopArea, shopLogo, isPro, expiresAt }
       orders: [],
       payments: [],
-      config: { price: 299, cashfreeUrl: "https://payments.cashfree.com/forms?code=seetubook-pro" },
+      config: { price: 299, cashfreeUrl: "https://payments.cashfree.com/forms?code=tailorbook-pro" },
       activeTab: "tabOrders",
       trackerFilter: "today",
       selectedSetupType: "ladies",
@@ -609,6 +648,15 @@
         btnSignUpGoogle: "Create Shop Account (Sign up with Google)",
         btnSignInGoogle: "Already have an account? (Sign in)",
         btnDemoMode: "Try Live Demo Shop (Instant Preview)",
+        btnDemoShort: "Demo",
+        btnLogoutShort: "Sign Out",
+        planModalBadge: "One-Time Setup • Choose Your Plan",
+        planModalTitle: "Start Your TailorBook",
+        planModalSub: "You can upgrade to PRO anytime after 20 free customers.",
+        planBasicTitle: "Basic Plan (FREE)",
+        planBasicDesc: "Up to 20 customers free • Measurements, Fabric Photo, Status Tracker & WhatsApp Bill.",
+        planProTitle: "PRO Plan (Unlimited)",
+        planProDesc: "Unlimited customers & orders • Instant Auto-Activation • Priority Support.",
         authOneTimeNote: "One-time login — next time app opens straight into your TailorBook.",
         btnAdmin: "Admin",
         setupTitle: "Setup Your Tailor Shop",
@@ -724,6 +772,15 @@
         btnSignUpGoogle: "புதிய கடை கணக்கு (Sign up with Google)",
         btnSignInGoogle: "ஏற்கனவே கணக்கு உள்ளதா? (Sign in)",
         btnDemoMode: "நேரடி டெமோ கடை பார்வை (Demo Preview)",
+        btnDemoShort: "டெமோ",
+        btnLogoutShort: "வெளியேறு",
+        planModalBadge: "ஒருமுறை மட்டும் • உங்கள் பிளான் தேர்வு",
+        planModalTitle: "TailorBook தொடங்குங்க",
+        planModalSub: "20 இலவச கஸ்டமர் முடிஞ்ச பிறகும் எப்ப வேணாலும் PRO எடுக்கலாம்.",
+        planBasicTitle: "Basic பிளான் (இலவசம்)",
+        planBasicDesc: "20 கஸ்டமர்கள் வரை இலவசம் • அளவுகள், துணி போட்டோ, டெலிவரி டிராக்கர் & WhatsApp பில்.",
+        planProTitle: "PRO பிளான் (அன்லிமிடெட்)",
+        planProDesc: "அன்லிமிடெட் கஸ்டமர்கள் & ஆர்டர்கள் • உடனடி ஆட்டோ ஆக்டிவேஷன்.",
         authOneTimeNote: "ஒருமுறை லாகின் போதும் — அடுத்த முறை ஆப் தொட்டவுடன் நேரா உள்ளே போகும்.",
         btnAdmin: "அட்மின்",
         setupTitle: "உங்கள் டெய்லர் கடை விவரம்",
@@ -968,6 +1025,7 @@
       const now = Date.now();
       const expiresAt = now + 365 * 24 * 60 * 60 * 1000;
       state.user.isPro = true;
+      state.user.planChosen = true;
       state.user.expiresAt = expiresAt;
       saveLocalState();
 
@@ -1004,21 +1062,53 @@
     }
 
     // ==================== AUTH & DEMO ====================
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      if (!box) { showToast(msg); return; }
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
     async function handleGoogleAuth() {
+      const errBox = document.getElementById("authErrorBox");
+      if (errBox) errBox.classList.add("hidden");
+
       if (!fbAuth) {
-        showToast("Live domain needed for Google Sign-In. Starting Demo Mode!");
-        startDemoShop();
+        showAuthError(state.lang === "ta"
+          ? "Firebase இணைப்பு கிடைக்கவில்லை. tailor.fixrservice.in-ல் திறந்து முயற்சிக்கவும்."
+          : "Firebase Auth could not initialize. Please open on tailor.fixrservice.in.");
         return;
       }
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
         const res = await fbAuth.signInWithPopup(provider);
         const u = res.user;
         await onAuthSuccess({ uid: u.uid, email: u.email, displayName: u.displayName || "" });
       } catch (err) {
-        // Fallback smoothly in sandboxed preview
-        showToast(state.lang === "ta" ? "டெமோ மோடு ஓபன் ஆகிறது..." : "Opening Demo Preview...");
-        startDemoShop();
+        const code = err && err.code ? err.code : "";
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await fbAuth.signInWithRedirect(provider);
+            return;
+          } catch (rErr) {
+            showAuthError(state.lang === "ta"
+              ? "Google Login தோல்வி: " + (rErr.message || code)
+              : "Google Sign-In failed: " + (rErr.message || code));
+          }
+        } else if (code === "auth/unauthorized-domain") {
+          showAuthError(state.lang === "ta"
+            ? `இந்த டொமைன் (${location.hostname}) இன்னும் Firebase Authorized Domains-ல் சேர்க்கப்படவில்லை.`
+            : `Domain (${location.hostname}) is not added in Firebase Authentication → Authorized Domains.`);
+        } else if (code === "auth/popup-closed-by-user") {
+          showAuthError(state.lang === "ta" ? "Google Login ரத்து செய்யப்பட்டது." : "Google Sign-In was cancelled.");
+        } else {
+          showAuthError(state.lang === "ta"
+            ? "Google Login எரர்: " + (err.message || code)
+            : "Google Sign-In error: " + (err.message || code));
+        }
       }
     }
 
@@ -1037,7 +1127,8 @@
               shopPhone: d.phone || "",
               shopArea: d.area || "",
               isPro: d.status === "pro" && (!d.expiresAt || d.expiresAt > Date.now()),
-              expiresAt: d.expiresAt || null
+              expiresAt: d.expiresAt || null,
+              planChosen: Boolean(d.planChosen || d.status === "pro" || d.shopName)
             };
           }
         } catch (e) {}
@@ -1054,7 +1145,7 @@
       } else {
         state.orders = [];
         state.payments = [];
-        state.user = { uid: authUser.uid, email: authUser.email, shopName: "", shopType: "ladies", shopPhone: "", shopArea: "", isPro: false, expiresAt: null };
+        state.user = { uid: authUser.uid, email: authUser.email, shopName: "", shopType: "ladies", shopPhone: "", shopArea: "", isPro: false, expiresAt: null, planChosen: false };
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("setupScreen").classList.remove("hidden");
       }
@@ -1139,7 +1230,11 @@
       document.getElementById("setupScreen").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
       renderAll();
-      checkRenewalBanner();
+      if (state.user && !state.user.isDemo && !state.user.planChosen && !isProActive()) {
+        document.getElementById("planModal").classList.remove("hidden");
+      } else {
+        checkRenewalBanner();
+      }
 
       // Check Cashfree redirect ?pro_paid=1
       try {
@@ -1213,6 +1308,8 @@
         : `${custCount} / ${FREE_MAX_CUSTOMERS} ` + (state.lang === "ta" ? "இலவச கஸ்டமர்கள்" : "Free Customers");
 
       document.getElementById("hdrProBtn").classList.toggle("hidden", pro);
+      document.getElementById("hdrDemoLogoutBtn").classList.toggle("hidden", !(state.user && state.user.isDemo));
+      document.getElementById("planProPriceTag").textContent = `₹${state.config.price} / ` + (state.lang === "ta" ? "வருடம்" : "Year");
       document.getElementById("hdrProPrice").textContent = "₹" + state.config.price;
       document.getElementById("proModalPrice").textContent = `₹${state.config.price} / ` + (state.lang === "ta" ? "வருடம்" : "Year");
       document.getElementById("cashfreeProLink").href = state.config.cashfreeUrl;
@@ -1948,7 +2045,7 @@
         r.readAsText(f);
       });
 
-      document.getElementById("btnLogout").addEventListener("click", () => {
+      const performLogout = () => {
         if (fbAuth) try { fbAuth.signOut(); } catch (e) {}
         if (state.user && state.user.isDemo) {
           state.orders = [];
@@ -1957,7 +2054,32 @@
         state.user = null;
         saveLocalState();
         document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("setupScreen").classList.add("hidden");
+        document.getElementById("planModal").classList.add("hidden");
         document.getElementById("authScreen").classList.remove("hidden");
+      };
+      document.getElementById("btnLogout").addEventListener("click", performLogout);
+      document.getElementById("hdrDemoLogoutBtn").addEventListener("click", performLogout);
+
+      // One-time Plan Picker handlers
+      document.getElementById("chooseBasicBtn").addEventListener("click", async () => {
+        if (!state.user) return;
+        state.user.planChosen = true;
+        state.user.isPro = false;
+        saveLocalState();
+        document.getElementById("planModal").classList.add("hidden");
+        if (fbDb && state.user.uid && !state.user.isDemo) {
+          try {
+            await fbDb.collection("tailorbook_licenses").doc(state.user.uid).set({ planChosen: true, status: "free" }, { merge: true });
+          } catch (e) {}
+        }
+        renderAll();
+        showToast(state.lang === "ta" ? "Basic பிளான் (20 கஸ்டமர் இலவசம்) ஆக்டிவ்!" : "Basic Plan (20 Free Customers) Activated!");
+      });
+
+      document.getElementById("chooseProBtn").addEventListener("click", () => {
+        document.getElementById("planModal").classList.add("hidden");
+        document.getElementById("proModal").classList.remove("hidden");
       });
 
       // Admin Modal
@@ -1996,6 +2118,19 @@
       });
 
       applyLanguage(state.lang);
+
+      // Catch Google Sign-In redirect result on mobile/PWA
+      if (fbAuth) {
+        fbAuth.getRedirectResult().then((res) => {
+          if (res && res.user) {
+            onAuthSuccess({ uid: res.user.uid, email: res.user.email, displayName: res.user.displayName || "" });
+          }
+        }).catch((err) => {
+          if (err && err.code) {
+            showAuthError(state.lang === "ta" ? "Google Login எரர்: " + err.message : "Google Sign-In error: " + err.message);
+          }
+        });
+      }
 
       // Persistent Auto-Login! If already logged in & shop set up, go straight inside!
       if (state.user && state.user.shopName) {
