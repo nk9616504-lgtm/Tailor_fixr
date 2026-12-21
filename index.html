@@ -866,7 +866,10 @@
           if (parsed.deviceId) state.deviceId = parsed.deviceId;
           if (parsed.user) state.user = parsed.user;
           if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
-          if (Array.isArray(parsed.payments)) state.payments = parsed.payments;
+          if (Array.isArray(parsed.payments)) {
+            const validIds = new Set(state.orders.map(o => o.id));
+            state.payments = parsed.payments.filter(p => validIds.has(p.orderId));
+          }
           if (parsed.config) state.config = Object.assign(state.config, parsed.config);
         }
         const savedLang = localStorage.getItem("tb_lang");
@@ -1040,11 +1043,17 @@
         } catch (e) {}
       }
 
+      if (state.user && state.user.isDemo) {
+        state.orders = [];
+        state.payments = [];
+      }
       if (existing && existing.shopName) {
         state.user = existing;
         saveLocalState();
         openMainApp();
       } else {
+        state.orders = [];
+        state.payments = [];
         state.user = { uid: authUser.uid, email: authUser.email, shopName: "", shopType: "ladies", shopPhone: "", shopArea: "", isPro: false, expiresAt: null };
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("setupScreen").classList.remove("hidden");
@@ -1354,6 +1363,7 @@
           const id = btn.getAttribute("data-del");
           if (state.deleteConfirmId === id) {
             state.orders = state.orders.filter(x => x.id !== id);
+            state.payments = state.payments.filter(p => p.orderId !== id);
             state.deleteConfirmId = null;
             saveLocalState();
             renderAll();
@@ -1940,6 +1950,10 @@
 
       document.getElementById("btnLogout").addEventListener("click", () => {
         if (fbAuth) try { fbAuth.signOut(); } catch (e) {}
+        if (state.user && state.user.isDemo) {
+          state.orders = [];
+          state.payments = [];
+        }
         state.user = null;
         saveLocalState();
         document.getElementById("mainApp").classList.add("hidden");
