@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TailorBook Pro — Smart Tailor Shop Order &amp; Measurement App</title>
+  <meta name="description" content="TailorBook Pro by FixrService — Offline-Safe Tailor Shop Order, Measurement, Fabric Photo, Status Tracker & WhatsApp Billing PWA." />
+  <meta name="theme-color" content="#4a102a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TailorBook" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap');
+    :root {
+      --plum: #4a102a;
+      --plum-dark: #32091c;
+      --gold: #d4a24c;
+      --cream: #fdfbf7;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: #1f1318;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .plum-bg { background: linear-gradient(135deg, #4a102a 0%, #63183b 100%); }
+    .gold-btn { background: linear-gradient(135deg, #e0b25c 0%, #c89238 100%); color: #2b0a18; }
+    .gold-btn:hover { filter: brightness(1.05); }
+    .modal-backdrop { background: rgba(24, 6, 15, 0.62); backdrop-filter: blur(4px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ==================== 1. AUTH SCREEN ==================== -->
+  <section id="authScreen" class="min-h-screen plum-bg flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img src="data:image/jpeg;base64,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" alt="TailorBook Pro" class="w-12 h-12 rounded-2xl shadow-md object-cover shrink-0" />
+          <div>
+            <h1 class="font-black text-xl text-[#4a102a] leading-tight">TailorBook Pro</h1>
+            <p class="text-[11px] font-semibold text-amber-700" data-i18n="authSub">Smart Tailor Order &amp; Measurement App</p>
+          </div>
+        </div>
+        <button id="authLangBtn" type="button" class="px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-[#4a102a] text-xs font-extrabold">EN / தமிழ்</button>
+      </div>
+
+      <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 text-xs text-slate-700 flex items-start gap-2.5">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#4a102a] shrink-0 mt-0.5"></i>
+        <div data-i18n="authSafeNote">100% Safe &amp; Offline-Ready: Customer orders, measurements &amp; fabric photos stay securely on your phone. First 20 customers FREE!</div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btnGoogleSignUp" type="button" class="w-full py-3.5 px-4 rounded-2xl plum-bg text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2.5 hover:opacity-95 transition">
+          <span class="w-6 h-6 rounded-full bg-white text-[#4a102a] font-black text-xs flex items-center justify-center">G</span>
+          <span data-i18n="btnSignUpGoogle">Create Shop Account (Sign up with Google)</span>
+        </button>
+
+        <button id="btnGoogleSignIn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-[#4a102a] text-slate-800 font-extrabold text-sm flex items-center justify-center gap-2.5 transition">
+          <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center">G</span>
+          <span data-i18n="btnSignInGoogle">Already have an account? (Sign in)</span>
+        </button>
+
+        <button id="btnDemoPreview" type="button" class="w-full py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#4a102a] font-extrabold text-xs flex items-center justify-center gap-2 transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span data-i18n="btnDemoMode">Try Live Demo Shop (Instant Preview)</span>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-center text-slate-500" data-i18n="authOneTimeNote">One-time login — next time app opens straight into your TailorBook.</p>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="deviceIdText">Device: TB-INIT</span>
+        <button id="openAdminLoginBtn" type="button" class="font-bold text-slate-600 hover:text-[#4a102a] underline" data-i18n="btnAdmin">Admin</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ONE-TIME SHOP SETUP SCREEN ==================== -->
+  <section id="setupScreen" class="hidden min-h-screen plum-bg flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-black text-lg text-[#4a102a]" data-i18n="setupTitle">Setup Your Tailor Shop</h2>
+          <p class="text-xs text-slate-500" data-i18n="setupSub">One-time setup — appears on your WhatsApp Bills</p>
+        </div>
+        <img src="data:image/jpeg;base64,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" alt="Logo" class="w-10 h-10 rounded-xl object-cover" />
+      </div>
+
+      <form id="shopSetupForm" class="space-y-3.5">
+        <div>
+          <label for="stShopName" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblShopName">Tailor Shop Name</label>
+          <input id="stShopName" type="text" required placeholder="e.g. Sri Lakshmi Ladies Tailor" data-i18n-ph="phShopName" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4a102a]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="lblShopType">Tailoring Type</label>
+          <div class="grid grid-cols-3 gap-2" id="setupTypeGroup">
+            <button type="button" data-type="ladies" class="setup-type-btn py-2.5 px-2 rounded-xl border-2 border-[#4a102a] bg-rose-50 text-[#4a102a] font-extrabold text-xs transition" data-i18n="typeLadies">Ladies</button>
+            <button type="button" data-type="gents" class="setup-type-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs transition" data-i18n="typeGents">Gents</button>
+            <button type="button" data-type="both" class="setup-type-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs transition" data-i18n="typeBoth">Both</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="stPhone" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblShopPhone">Shop WhatsApp No.</label>
+            <input id="stPhone" type="tel" maxlength="10" required placeholder="10-digit mobile" data-i18n-ph="phPhone" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4a102a]" />
+          </div>
+          <div>
+            <label for="stArea" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblShopArea">Area / City</label>
+            <input id="stArea" type="text" placeholder="e.g. T. Nagar, Chennai" data-i18n-ph="phArea" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4a102a]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="stLogoInput" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblShopLogo">Shop Logo / Photo (Optional)</label>
+          <input id="stLogoInput" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-amber-100 file:text-[#4a102a] file:font-bold" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl gold-btn font-black text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span data-i18n="btnStartShop">Open My TailorBook</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 3. MAIN TAILORBOOK APP ==================== -->
+  <div id="mainApp" class="hidden min-h-screen pb-24">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 plum-bg text-white shadow-lg">
+      <div class="max-w-2xl mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="hdrLogo" src="data:image/jpeg;base64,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" alt="Shop" class="w-10 h-10 rounded-xl border border-amber-300/40 object-cover shrink-0 bg-white/10" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="hdrShopName" class="font-extrabold text-sm sm:text-base truncate">TailorBook Pro</span>
+              <span id="hdrPlanBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-300 text-[#4a102a] shrink-0">FREE</span>
+            </div>
+            <div id="hdrSubInfo" class="text-[11px] text-amber-200/90 truncate">0 / 20 Customers Free</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="hdrProBtn" type="button" class="gold-btn text-[11px] font-black px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
+            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+            <span id="hdrProPrice">₹299</span>
+          </button>
+          <button id="hdrLangBtn" type="button" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl">EN</button>
+        </div>
+      </div>
+
+      <!-- PWA Install Banner (shown when installable) -->
+      <div id="installBanner" class="hidden bg-amber-300 text-[#32091c] px-3.5 py-2 text-xs font-bold">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+          <span data-i18n="installPrompt">Install TailorBook App on your phone for 1-tap opening!</span>
+          <button id="btnInstallPwa" type="button" class="bg-[#4a102a] text-white px-3 py-1 rounded-lg text-[11px] font-extrabold shrink-0" data-i18n="btnInstall">Install</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
+
+      <!-- ===== TAB 1: ORDERS ===== -->
+      <section id="tabOrders" class="tab-view space-y-4">
+        <!-- 3 KPI Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-rose-50 border border-rose-200/70 rounded-2xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-[#4a102a]/80" data-i18n="kpiPending">Pending</div>
+            <div id="kpiPendingVal" class="text-2xl font-black text-[#4a102a] mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-amber-900/80" data-i18n="kpiReady">Ready Today</div>
+            <div id="kpiReadyVal" class="text-2xl font-black text-amber-900 mt-0.5">0</div>
+          </div>
+          <div class="bg-gradient-to-br from-amber-100 to-amber-200/80 border border-amber-300 rounded-2xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-[#4a102a]" data-i18n="kpiBalance">Balance Due</div>
+            <div id="kpiBalanceVal" class="text-xl sm:text-2xl font-black text-[#4a102a] mt-0.5 truncate">₹0</div>
+          </div>
+        </div>
+
+        <!-- Search + New Order Bar -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="orderSearch" type="text" placeholder="Search name, phone or order #" data-i18n-ph="phSearchOrder" class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#4a102a]" />
+          </div>
+          <button id="btnOpenNewOrder" type="button" class="gold-btn px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm shadow-md flex items-center gap-1.5 shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span data-i18n="btnNewOrder">New Order</span>
+          </button>
+        </div>
+
+        <!-- Orders List -->
+        <div id="ordersList" class="space-y-3"></div>
+      </section>
+
+      <!-- ===== TAB 2: DELIVERY & STATUS TRACKER ===== -->
+      <section id="tabTracker" class="tab-view hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-lg text-[#4a102a]" data-i18n="trackerTitle">Delivery &amp; Status</h2>
+          <span id="trackerTodayDate" class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full"></span>
+        </div>
+
+        <div id="statusFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div id="trackerList" class="space-y-3"></div>
+      </section>
+
+      <!-- ===== TAB 3: CUSTOMERS (SAVED MEASUREMENT BOOK) ===== -->
+      <section id="tabCustomers" class="tab-view hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-black text-lg text-[#4a102a]" data-i18n="custTitle">Customer Measurement Book</h2>
+            <p id="custCountSub" class="text-xs text-slate-500">0 / 20 Free Customers</p>
+          </div>
+          <button id="btnCustNewOrder" type="button" class="gold-btn px-3.5 py-2 rounded-xl font-extrabold text-xs flex items-center gap-1 shadow">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span data-i18n="btnAddShort">+ Add</span>
+          </button>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="custSearch" type="text" placeholder="Search customer name or phone" data-i18n-ph="phSearchCust" class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#4a102a]" />
+        </div>
+
+        <div id="customersList" class="space-y-3"></div>
+      </section>
+
+      <!-- ===== TAB 4: ACCOUNTS & BALANCE LEDGER ===== -->
+      <section id="tabAccounts" class="tab-view hidden space-y-4">
+        <h2 class="font-black text-lg text-[#4a102a]" data-i18n="accTitle">Shop Accounts &amp; Billing</h2>
+
+        <!-- Summary Banner -->
+        <div class="plum-bg text-white rounded-3xl p-4 shadow-lg grid grid-cols-3 gap-2 text-center border border-amber-400/30">
+          <div>
+            <div class="text-[11px] text-amber-200/90 font-semibold" data-i18n="accTodayCash">Today Cash</div>
+            <div id="accCashVal" class="text-lg sm:text-xl font-black mt-0.5">₹0</div>
+          </div>
+          <div class="border-x border-white/15">
+            <div class="text-[11px] text-amber-200/90 font-semibold" data-i18n="accTodayGpay">Today GPay</div>
+            <div id="accGpayVal" class="text-lg sm:text-xl font-black mt-0.5">₹0</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-amber-200/90 font-semibold" data-i18n="accPending">Pending Bal</div>
+            <div id="accPendingVal" class="text-lg sm:text-xl font-black text-amber-300 mt-0.5">₹0</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-extrabold text-sm text-slate-800" data-i18n="accPendingList">Pending Balance Orders</h3>
+          <div id="pendingAccList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-extrabold text-sm text-slate-800" data-i18n="accRecentPay">Recent Payments</h3>
+          <div id="paymentsHistoryList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 5: SETTINGS & BACKUP ===== -->
+      <section id="tabSettings" class="tab-view hidden space-y-4">
+        <h2 class="font-black text-lg text-[#4a102a]" data-i18n="setTitle">Shop Settings &amp; App</h2>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <div id="setShopNameVal" class="font-black text-base text-[#4a102a]">Shop Name</div>
+              <div id="setShopMetaVal" class="text-xs text-slate-500"></div>
+            </div>
+            <button id="btnEditShop" type="button" class="px-3 py-1.5 rounded-xl bg-amber-100 text-[#4a102a] text-xs font-extrabold" data-i18n="btnEdit">Edit</button>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600" data-i18n="lblLicenseStatus">Plan Status</span>
+            <span id="setLicenseBadge" class="font-extrabold text-[#4a102a]">FREE (20 Customers)</span>
+          </div>
+        </div>
+
+        <!-- Install App Guide Card -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+          <div class="font-extrabold text-sm text-[#4a102a] flex items-center gap-2">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span data-i18n="setInstallHead">Install as Mobile App (No Chrome Needed)</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed" data-i18n="setInstallDesc">Tap Install App below (or Chrome Menu ⋮ → Add to Home Screen) so your TailorBook opens directly with 1 tap every day.</p>
+          <button id="btnSettingsInstall" type="button" class="w-full py-2.5 rounded-xl plum-bg text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span data-i18n="btnInstallApp">Install TailorBook App</span>
+          </button>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 shadow-sm">
+          <div class="font-extrabold text-sm text-slate-800" data-i18n="setBackupHead">Phone Data Backup</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnExportBackup" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="download-cloud" class="w-4 h-4"></i>
+              <span data-i18n="btnExport">Export JSON</span>
+            </button>
+            <label class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span data-i18n="btnImport">Import JSON</span>
+              <input id="importBackupInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <button id="btnLogout" type="button" class="w-full py-3 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 font-extrabold text-xs flex items-center justify-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span data-i18n="btnLogout">Sign Out</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 plum-bg text-white/75 border-t border-amber-400/20 shadow-2xl">
+      <div class="max-w-2xl mx-auto grid grid-cols-5 py-2 px-1">
+        <button type="button" data-tab="tabOrders" class="nav-tab flex flex-col items-center gap-0.5 text-amber-300 font-bold">
+          <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          <span class="text-[10px]" data-i18n="navOrders">Orders</span>
+        </button>
+        <button type="button" data-tab="tabTracker" class="nav-tab flex flex-col items-center gap-0.5">
+          <i data-lucide="truck" class="w-5 h-5"></i>
+          <span class="text-[10px]" data-i18n="navDelivery">Delivery</span>
+        </button>
+        <button type="button" data-tab="tabCustomers" class="nav-tab flex flex-col items-center gap-0.5">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span class="text-[10px]" data-i18n="navCustomers">Customers</span>
+        </button>
+        <button type="button" data-tab="tabAccounts" class="nav-tab flex flex-col items-center gap-0.5">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[10px]" data-i18n="navAccounts">Accounts</span>
+        </button>
+        <button type="button" data-tab="tabSettings" class="nav-tab flex flex-col items-center gap-0.5">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span class="text-[10px]" data-i18n="navSettings">Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: NEW / EDIT ORDER ==================== -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-[#fdfbf7] rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between sticky top-0 bg-[#fdfbf7] pb-2 border-b border-slate-200 z-10">
+        <h3 id="orderModalTitle" class="font-black text-base text-[#4a102a]" data-i18n="modalNewOrder">New Tailor Order</h3>
+        <button type="button" data-close="orderModal" class="p-1.5 rounded-xl bg-slate-200/70 text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <form id="orderForm" class="space-y-4">
+        <input id="ordEditId" type="hidden" />
+
+        <!-- Customer Details -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="ordPhone" class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblCustPhone">Customer Mobile</label>
+            <input id="ordPhone" type="tel" maxlength="10" required placeholder="10-digit number" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+          <div>
+            <label for="ordName" class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblCustName">Customer Name</label>
+            <input id="ordName" type="text" required placeholder="Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+        </div>
+        <div id="savedMeasBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span data-i18n="savedMeasLoaded">Saved customer measurements auto-loaded!</span>
+        </div>
+
+        <!-- Garment Selector -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5" data-i18n="lblGarment">Garment Type</label>
+          <div id="garmentPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Measurements Grid -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#4a102a] flex items-center gap-1.5">
+            <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
+            <span data-i18n="lblMeasurements">Measurements (inches)</span>
+          </div>
+          <div id="measFieldsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Fabric & Design Photos -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#4a102a] flex items-center gap-1.5">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            <span data-i18n="lblPhotosDesign">Fabric Photo &amp; Design Notes</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="border-2 border-dashed border-amber-300 bg-amber-50/60 rounded-xl p-2.5 text-center cursor-pointer block">
+              <img id="previewFabricImg" alt="" class="hidden w-full h-20 object-cover rounded-lg mb-1.5" />
+              <div class="text-[11px] font-extrabold text-[#4a102a]" data-i18n="lblFabricPhoto">+ Cloth Photo</div>
+              <input id="ordFabricPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="border-2 border-dashed border-amber-300 bg-amber-50/60 rounded-xl p-2.5 text-center cursor-pointer block">
+              <img id="previewDesignImg" alt="" class="hidden w-full h-20 object-cover rounded-lg mb-1.5" />
+              <div class="text-[11px] font-extrabold text-[#4a102a]" data-i18n="lblDesignPhoto">+ Neck / Design</div>
+              <input id="ordDesignPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+          <div id="addonChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+          <textarea id="ordNotes" rows="2" placeholder="Tailor notes (e.g. Boat neck with gold piping)" data-i18n-ph="phNotes" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+        </div>
+
+        <!-- Delivery & Billing -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="ordDelivery" class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblDeliveryDate">Delivery Date</label>
+            <input id="ordDelivery" type="date" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+          </div>
+          <div>
+            <label for="ordTotal" class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblTotalAmt">Total (₹)</label>
+            <input id="ordTotal" type="number" min="0" required placeholder="850" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold" />
+          </div>
+          <div>
+            <label for="ordAdvance" class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblAdvanceAmt">Advance (₹)</label>
+            <input id="ordAdvance" type="number" min="0" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          <span class="text-xs font-bold text-[#4a102a]" data-i18n="lblAdvMode">Advance Mode</span>
+          <div class="inline-flex gap-1.5">
+            <button type="button" data-mode="Cash" class="adv-mode-btn px-3 py-1 rounded-lg text-xs font-extrabold plum-bg text-white" data-i18n="modeCash">Cash</button>
+            <button type="button" data-mode="GPay" class="adv-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">GPay / UPI</button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl gold-btn font-black text-sm shadow-lg" data-i18n="btnSaveOrder">Save Measurements &amp; Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: COLLECT BALANCE ==================== -->
+  <div id="payModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-[#4a102a]" data-i18n="payModalTitle">Collect Balance</h3>
+        <button type="button" data-close="payModal" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="payOrderSummary" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs space-y-1"></div>
+      <form id="payForm" class="space-y-3">
+        <input id="payOrderId" type="hidden" />
+        <div>
+          <label for="payAmount" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblPayAmount">Amount Received (₹)</label>
+          <input id="payAmount" type="number" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-black text-[#4a102a]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-pmode="Cash" class="pay-mode-btn py-2.5 rounded-xl plum-bg text-white font-extrabold text-xs" data-i18n="modeCash">Cash</button>
+          <button type="button" data-pmode="GPay" class="pay-mode-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">GPay / UPI</button>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl gold-btn font-black text-sm shadow" data-i18n="btnMarkPaid">Mark Paid &amp; Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRO UPGRADE (₹299 / YEAR) ==================== -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl gold-btn flex items-center justify-center"><i data-lucide="crown" class="w-5 h-5"></i></div>
+          <div>
+            <h3 class="font-black text-base text-[#4a102a]" data-i18n="proTitle">TailorBook PRO (1 Year)</h3>
+            <p class="text-[11px] text-slate-500" data-i18n="proSub">Unlimited Customers, Orders &amp; Fabric Photos</p>
+          </div>
+        </div>
+        <button type="button" data-close="proModal" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="plum-bg text-white rounded-2xl p-4 text-center space-y-1">
+        <div class="text-xs text-amber-200 font-bold" data-i18n="proBadge">Instant Auto-Activation • 1 Year Validity</div>
+        <div id="proModalPrice" class="text-3xl font-black text-amber-300">₹299 / Year</div>
+      </div>
+
+      <a id="cashfreeProLink" href="https://payments.cashfree.com/forms?code=seetubook-pro" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg">
+        <i data-lucide="credit-card" class="w-4 h-4"></i>
+        <span data-i18n="btnPayNow">Pay ₹299 via Cashfree / UPI</span>
+      </a>
+
+      <form id="utrActivateForm" class="space-y-2.5 pt-2 border-t border-slate-100">
+        <label for="utrInput" class="block text-xs font-bold text-slate-700" data-i18n="lblUtr">Already Paid? Enter Cashfree Payment ID / UTR:</label>
+        <div class="flex gap-2">
+          <input id="utrInput" type="text" minlength="6" required placeholder="e.g. CF83920145" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold uppercase" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl plum-bg text-white font-extrabold text-xs" data-i18n="btnActivate">Activate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RENEWAL / EXPIRY ==================== -->
+  <div id="renewalModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="renewalTitle" class="font-black text-base text-[#4a102a]">PRO Validity Expiring Soon</h3>
+      <p id="renewalDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="space-y-2">
+        <button id="btnRenewNow" type="button" class="w-full py-3 rounded-2xl gold-btn font-black text-sm shadow" data-i18n="btnRenewNow">Renew PRO (₹299 / Year)</button>
+        <button id="btnRenewLater" type="button" data-close="renewalModal" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-xs" data-i18n="btnLater">Remind Me Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN PANEL ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[88vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-[#4a102a]">TailorBook Admin Panel</h3>
+        <button type="button" data-close="adminModal" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Admin Login Box -->
+      <form id="adminLoginForm" class="space-y-3">
+        <input id="admPhone" type="tel" value="9884334097" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        <input id="admPin" type="password" maxlength="6" required placeholder="Admin PIN" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        <button type="submit" class="w-full py-3 rounded-xl plum-bg text-white font-extrabold text-sm">Unlock Admin</button>
+      </form>
+
+      <!-- Admin Dashboard (Hidden until unlocked) -->
+      <div id="adminBody" class="hidden space-y-4">
+        <form id="adminCfgForm" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#4a102a]">Plan &amp; Cashfree Settings</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="admPrice" type="number" value="299" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <button type="submit" class="py-2 rounded-xl gold-btn font-extrabold text-xs">Save Config</button>
+          </div>
+          <input id="admCashfreeUrl" type="url" value="https://payments.cashfree.com/forms?code=seetubook-pro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </form>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">Registered Tailor Shops (Cloud)</div>
+          <div id="adminShopsList" class="space-y-2 text-xs text-slate-600">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl"></div>
+
+  <script>
+    // ==================== FIREBASE CONFIG (fixr-3e9f5) ====================
+    const FIREBASE_CFG = {
+      apiKey: "AIzaSyBJD6enAs-kT2axXuS-NSvL9U5Tip7l10M",
+      authDomain: "fixr-3e9f5.firebaseapp.com",
+      projectId: "fixr-3e9f5",
+      storageBucket: "fixr-3e9f5.firebasestorage.app",
+      messagingSenderId: "41413564924",
+      appId: "1:41413564924:web:7df3033f5413161a4dba79",
+      measurementId: "G-02ZXCYWQ0G"
+    };
+    const ADMIN_PHONE = "9884334097";
+    const ADMIN_PIN_HASH = "9645139872a02412ab399741bdf78bacd1eeeabf39059facae9358470b17f35b";
+    const FREE_MAX_CUSTOMERS = 20;
+
+    let fbAuth = null, fbDb = null;
+    try {
+      if (window.firebase && !firebase.apps.length) firebase.initializeApp(FIREBASE_CFG);
+      if (window.firebase) {
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        try { fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+      }
+    } catch (e) {}
+
+    // ==================== STATE ====================
+    const state = {
+      lang: "ta",
+      deviceId: "TB-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+      user: null, // { uid, email, shopName, shopType, shopPhone, shopArea, shopLogo, isPro, expiresAt }
+      orders: [],
+      payments: [],
+      config: { price: 299, cashfreeUrl: "https://payments.cashfree.com/forms?code=seetubook-pro" },
+      activeTab: "tabOrders",
+      trackerFilter: "today",
+      selectedSetupType: "ladies",
+      selectedGarment: "Blouse",
+      selectedAddons: [],
+      selectedAdvMode: "Cash",
+      selectedPayMode: "Cash",
+      tempFabricImg: "",
+      tempDesignImg: "",
+      tempShopLogo: "",
+      deleteConfirmId: null,
+      deferredPrompt: null
+    };
+
+    // ==================== 100% PURE TAMIL / ENGLISH DICTIONARY ====================
+    const I18N = {
+      en: {
+        authSub: "Smart Tailor Order & Measurement App",
+        authSafeNote: "100% Safe & Offline-Ready: Customer orders, measurements & fabric photos stay securely on your phone. First 20 customers FREE!",
+        btnSignUpGoogle: "Create Shop Account (Sign up with Google)",
+        btnSignInGoogle: "Already have an account? (Sign in)",
+        btnDemoMode: "Try Live Demo Shop (Instant Preview)",
+        authOneTimeNote: "One-time login — next time app opens straight into your TailorBook.",
+        btnAdmin: "Admin",
+        setupTitle: "Setup Your Tailor Shop",
+        setupSub: "One-time setup — appears on your WhatsApp Bills",
+        lblShopName: "Tailor Shop Name",
+        phShopName: "e.g. Sri Lakshmi Ladies Tailor",
+        lblShopType: "Tailoring Type",
+        typeLadies: "Ladies",
+        typeGents: "Gents",
+        typeBoth: "Both",
+        lblShopPhone: "Shop WhatsApp No.",
+        phPhone: "10-digit mobile",
+        lblShopArea: "Area / City",
+        phArea: "e.g. T. Nagar, Chennai",
+        lblShopLogo: "Shop Logo / Photo (Optional)",
+        btnStartShop: "Open My TailorBook",
+        installPrompt: "Install TailorBook App on your phone for 1-tap opening!",
+        btnInstall: "Install",
+        kpiPending: "Pending",
+        kpiReady: "Ready Today",
+        kpiBalance: "Balance Due",
+        phSearchOrder: "Search name, phone or order #",
+        btnNewOrder: "New Order",
+        trackerTitle: "Delivery & Status",
+        custTitle: "Customer Measurement Book",
+        btnAddShort: "+ Add",
+        phSearchCust: "Search customer name or phone",
+        accTitle: "Shop Accounts & Billing",
+        accTodayCash: "Today Cash",
+        accTodayGpay: "Today GPay",
+        accPending: "Pending Bal",
+        accPendingList: "Pending Balance Orders",
+        accRecentPay: "Recent Payments",
+        setTitle: "Shop Settings & App",
+        btnEdit: "Edit",
+        lblLicenseStatus: "Plan Status",
+        setInstallHead: "Install as Mobile App (No Chrome Needed)",
+        setInstallDesc: "Tap Install App below (or Chrome Menu ⋮ → Add to Home Screen) so your TailorBook opens directly with 1 tap every day.",
+        btnInstallApp: "Install TailorBook App",
+        setBackupHead: "Phone Data Backup",
+        btnExport: "Export JSON",
+        btnImport: "Import JSON",
+        btnLogout: "Sign Out",
+        navOrders: "Orders",
+        navDelivery: "Delivery",
+        navCustomers: "Customers",
+        navAccounts: "Accounts",
+        navSettings: "Settings",
+        modalNewOrder: "New Tailor Order",
+        modalEditOrder: "Edit Tailor Order",
+        lblCustPhone: "Customer Mobile",
+        lblCustName: "Customer Name",
+        savedMeasLoaded: "Saved customer measurements auto-loaded!",
+        lblGarment: "Garment Type",
+        lblMeasurements: "Measurements (inches)",
+        lblPhotosDesign: "Fabric Photo & Design Notes",
+        lblFabricPhoto: "+ Cloth Photo",
+        lblDesignPhoto: "+ Neck / Design",
+        phNotes: "Tailor notes (e.g. Boat neck with gold piping)",
+        lblDeliveryDate: "Delivery Date",
+        lblTotalAmt: "Total (₹)",
+        lblAdvanceAmt: "Advance (₹)",
+        lblAdvMode: "Advance Mode",
+        modeCash: "Cash",
+        btnSaveOrder: "Save Measurements & Order",
+        payModalTitle: "Collect Balance",
+        lblPayAmount: "Amount Received (₹)",
+        btnMarkPaid: "Mark Paid & Save",
+        proTitle: "TailorBook PRO (1 Year)",
+        proSub: "Unlimited Customers, Orders & Fabric Photos",
+        proBadge: "Instant Auto-Activation • 1 Year Validity",
+        btnPayNow: "Pay via Cashfree / UPI",
+        lblUtr: "Already Paid? Enter Cashfree Payment ID / UTR:",
+        btnActivate: "Activate",
+        btnRenewNow: "Renew PRO (1 Year)",
+        btnLater: "Remind Me Later",
+        stCutting: "Cutting",
+        stStitching: "Stitching",
+        stReady: "Ready",
+        stDelivered: "Delivered",
+        fltToday: "Due Today",
+        lblDelivery: "Delivery",
+        lblTotal: "Total",
+        lblAdv: "Adv",
+        lblBal: "Bal",
+        btnWaBill: "WhatsApp Bill",
+        btnWaReady: "Ready Alert",
+        btnCollect: "Collect",
+        btnRepeatOrder: "+ Repeat Order",
+        btnCall: "Call",
+        emptyOrders: "No orders yet. Tap '+ New Order' to add your first customer!",
+        emptyTracker: "No orders in this status.",
+        emptyCustomers: "No customers saved yet.",
+        emptyPending: "All balances settled!",
+        emptyPayments: "No payments logged yet.",
+        limitReached: "20 Free customers limit reached! Upgrade to PRO for unlimited customers.",
+        orderSaved: "Order & measurements saved!",
+        paidSaved: "Payment recorded!",
+        proActivated: "PRO Plan Activated for 1 Year!",
+        delConfirm: "Tap Delete again to confirm",
+        deleted: "Order deleted",
+        garments: { Blouse: "Blouse", Chudidhar: "Chudidhar", Kurti: "Kurti", Shirt: "Shirt", Pant: "Pant" },
+        addons: { Lining: "Lining", Piping: "Piping", Padded: "Padded", Tassels: "Tassels", Aari: "Aari Work" },
+        measLabels: {
+          chest: "Chest", waist: "Waist", length: "Length", sleeve: "Sleeve",
+          frontNeck: "Front Neck", backNeck: "Back Neck", shoulder: "Shoulder", armhole: "Armhole",
+          hip: "Hip", bottom: "Bottom"
+        }
+      },
+      ta: {
+        authSub: "டெய்லர் கடை ஆர்டர் & அளவு புக் ஆப்",
+        authSafeNote: "100% பாதுகாப்பானது & ஆஃப்லைன் சேஃப்: கஸ்டமர் ஆர்டர், அளவுகள் & துணி போட்டோ உங்கள் போனிலேயே சேமிக்கப்படும். முதல் 20 கஸ்டமர்கள் இலவசம்!",
+        btnSignUpGoogle: "புதிய கடை கணக்கு (Sign up with Google)",
+        btnSignInGoogle: "ஏற்கனவே கணக்கு உள்ளதா? (Sign in)",
+        btnDemoMode: "நேரடி டெமோ கடை பார்வை (Demo Preview)",
+        authOneTimeNote: "ஒருமுறை லாகின் போதும் — அடுத்த முறை ஆப் தொட்டவுடன் நேரா உள்ளே போகும்.",
+        btnAdmin: "அட்மின்",
+        setupTitle: "உங்கள் டெய்லர் கடை விவரம்",
+        setupSub: "ஒருமுறை மட்டும் — WhatsApp பில்ல இந்தப் பெயர் வரும்",
+        lblShopName: "டெய்லர் கடை பெயர்",
+        phShopName: "உதா: ஸ்ரீ லட்சுமி லேடீஸ் டெய்லர்",
+        lblShopType: "தையல் வகை",
+        typeLadies: "லேடீஸ்",
+        typeGents: "ஜென்ட்ஸ்",
+        typeBoth: "ரெண்டும்",
+        lblShopPhone: "கடை வாட்ஸ்அப் எண்",
+        phPhone: "10 இலக்க மொபைல்",
+        lblShopArea: "ஏரியா / ஊர்",
+        phArea: "உதா: தி.நகர், சென்னை",
+        lblShopLogo: "கடை லோகோ / போட்டோ (விருப்பம்)",
+        btnStartShop: "என் TailorBook தொடங்கு",
+        installPrompt: "ஒரே கிளிக்கில் ஓபன் ஆக TailorBook ஆப்பை போனில் இன்ஸ்டால் பண்ணுங்க!",
+        btnInstall: "இன்ஸ்டால்",
+        kpiPending: "நிலுவை",
+        kpiReady: "இன்று ரெடி",
+        kpiBalance: "வரவேண்டிய பாக்கி",
+        phSearchOrder: "பெயர், நம்பர் அல்லது ஆர்டர் # தேடு",
+        btnNewOrder: "புதிய ஆர்டர்",
+        trackerTitle: "டெலிவரி & ஆர்டர் நிலை",
+        custTitle: "கஸ்டமர் அளவு புக்",
+        btnAddShort: "+ சேர்",
+        phSearchCust: "கஸ்டமர் பெயர் அல்லது நம்பர் தேடு",
+        accTitle: "கடை கணக்கு & பில்லிங்",
+        accTodayCash: "இன்றைய Cash",
+        accTodayGpay: "இன்றைய GPay",
+        accPending: "மொத்த பாக்கி",
+        accPendingList: "பாக்கி உள்ள ஆர்டர்கள்",
+        accRecentPay: "சமீபத்திய வசூல்",
+        setTitle: "கடை அமைப்புகள் & ஆப்",
+        btnEdit: "திருத்து",
+        lblLicenseStatus: "பிளான் நிலை",
+        setInstallHead: "மொபைல் ஆப்பாக இன்ஸ்டால் செய்ய (Chrome தேவையில்லை)",
+        setInstallDesc: "கீழே உள்ள இன்ஸ்டால் பட்டனைத் தொடவும் (அல்லது Chrome ⋮ → Add to Home Screen) — தினமும் 1-Tap-ல ஆப் ஓபன் ஆகும்.",
+        btnInstallApp: "TailorBook ஆப் இன்ஸ்டால் செய்",
+        setBackupHead: "போன் டேட்டா பேக்கப்",
+        btnExport: "பேக்கப் எடு (JSON)",
+        btnImport: "ரீஸ்டோர் செய்",
+        btnLogout: "வெளியேறு",
+        navOrders: "ஆர்டர்கள்",
+        navDelivery: "டெலிவரி",
+        navCustomers: "கஸ்டமர்கள்",
+        navAccounts: "கணக்கு",
+        navSettings: "அமைப்பு",
+        modalNewOrder: "புதிய தையல் ஆர்டர்",
+        modalEditOrder: "ஆர்டர் திருத்தம்",
+        lblCustPhone: "கஸ்டமர் மொபைல்",
+        lblCustName: "கஸ்டமர் பெயர்",
+        savedMeasLoaded: "பழைய கஸ்டமர் அளவுகள் ஆட்டோமேட்டிக்கா வந்திடுச்சு!",
+        lblGarment: "உடை வகை",
+        lblMeasurements: "அளவுகள் (இன்ச்)",
+        lblPhotosDesign: "துணி போட்டோ & டிசைன் நோட்",
+        lblFabricPhoto: "+ துணி போட்டோ",
+        lblDesignPhoto: "+ நெக் / டிசைன்",
+        phNotes: "டெய்லர் குறிப்பு (உதா: போட் நெக், கோல்டு பைப்பிங்)",
+        lblDeliveryDate: "டெலிவரி தேதி",
+        lblTotalAmt: "மொத்தம் (₹)",
+        lblAdvanceAmt: "அட்வான்ஸ் (₹)",
+        lblAdvMode: "அட்வான்ஸ் வகை",
+        modeCash: "ரொக்கம் (Cash)",
+        btnSaveOrder: "அளவு & ஆர்டர் சேமி",
+        payModalTitle: "பாக்கி வசூல்",
+        lblPayAmount: "பெற்ற தொகை (₹)",
+        btnMarkPaid: "வசூல் சேமி",
+        proTitle: "TailorBook PRO (1 வருடம்)",
+        proSub: "அன்லிமிடெட் கஸ்டமர்கள், ஆர்டர்கள் & போட்டோ",
+        proBadge: "உடனடி ஆட்டோ ஆக்டிவேஷன் • 1 வருட வேலிடிட்டி",
+        btnPayNow: "Cashfree / UPI மூலம் கட்டுக",
+        lblUtr: "ஏற்கனவே கட்டியாச்சா? Payment ID / UTR உள்ளிடவும்:",
+        btnActivate: "ஆக்டிவேட்",
+        btnRenewNow: "PRO புதுப்பிக்க (1 வருடம்)",
+        btnLater: "பிறகு நினைவூட்டு",
+        stCutting: "கட்டிங்",
+        stStitching: "தையல்",
+        stReady: "ரெடி",
+        stDelivered: "டெலிவரி ஆச்சு",
+        fltToday: "இன்றைய டெலிவரி",
+        lblDelivery: "டெலிவரி",
+        lblTotal: "மொத்தம்",
+        lblAdv: "அட்வான்ஸ்",
+        lblBal: "பாக்கி",
+        btnWaBill: "WhatsApp பில்",
+        btnWaReady: "ரெடி அலர்ட்",
+        btnCollect: "வசூல்",
+        btnRepeatOrder: "+ புதிய ஆர்டர்",
+        btnCall: "அழைக்க",
+        emptyOrders: "இன்னும் ஆர்டர் இல்லை. '+ புதிய ஆர்டர்' தொட்டு தொடங்குங்க!",
+        emptyTracker: "இந்த நிலையில் ஆர்டர் இல்லை.",
+        emptyCustomers: "இன்னும் கஸ்டமர் சேர்க்கப்படவில்லை.",
+        emptyPending: "எல்லா பாக்கியும் வசூல் ஆகிவிட்டது!",
+        emptyPayments: "இன்னும் வசூல் பதிவு இல்லை.",
+        limitReached: "20 இலவச கஸ்டமர் லிமிட் முடிந்துவிட்டது! அன்லிமிடெட் சேர்க்க PRO எடுங்க.",
+        orderSaved: "ஆர்டர் & அளவுகள் சேமிக்கப்பட்டது!",
+        paidSaved: "வசூல் பதிவு செய்யப்பட்டது!",
+        proActivated: "1 வருட PRO பிளான் ஆக்டிவேட் ஆகிவிட்டது!",
+        delConfirm: "நீக்க மீண்டும் ஒருமுறை தொடவும்",
+        deleted: "ஆர்டர் நீக்கப்பட்டது",
+        garments: { Blouse: "பிளவுஸ்", Chudidhar: "சுடிதார்", Kurti: "குர்த்தி", Shirt: "சர்ட்", Pant: "பேண்ட்" },
+        addons: { Lining: "லைனிங்", Piping: "பைப்பிங்", Padded: "பேடட்", Tassels: "குஞ்சம்", Aari: "ஆரி ஒர்க்" },
+        measLabels: {
+          chest: "மார்பு", waist: "இடுப்பு", length: "நீளம்", sleeve: "கை",
+          frontNeck: "முன் கழுத்து", backNeck: "பின் கழுத்து", shoulder: "தோள்", armhole: "ஆர்ம்ஹோல்",
+          hip: "ஹிப்", bottom: "பாட்டம்"
+        }
+      }
+    };
+
+    const GARMENT_FIELDS = {
+      Blouse: ["chest", "waist", "length", "sleeve", "frontNeck", "backNeck", "shoulder", "armhole"],
+      Chudidhar: ["chest", "waist", "hip", "length", "sleeve", "frontNeck", "backNeck", "bottom"],
+      Kurti: ["chest", "waist", "hip", "length", "sleeve", "frontNeck", "shoulder", "armhole"],
+      Shirt: ["chest", "waist", "length", "sleeve", "shoulder", "armhole"],
+      Pant: ["waist", "hip", "length", "bottom"]
+    };
+
+    const STATUS_FLOW = ["Cutting", "Stitching", "Ready", "Delivered"];
+
+    // ==================== STORAGE (IndexedDB + localStorage fallback) ====================
+    function saveLocalState() {
+      try {
+        localStorage.setItem("tb_state_v1", JSON.stringify({
+          user: state.user,
+          orders: state.orders,
+          payments: state.payments,
+          config: state.config,
+          deviceId: state.deviceId
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem("tb_state_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.deviceId) state.deviceId = parsed.deviceId;
+          if (parsed.user) state.user = parsed.user;
+          if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+          if (Array.isArray(parsed.payments)) state.payments = parsed.payments;
+          if (parsed.config) state.config = Object.assign(state.config, parsed.config);
+        }
+        const savedLang = localStorage.getItem("tb_lang");
+        if (savedLang === "en" || savedLang === "ta") state.lang = savedLang;
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._tbToast);
+      window._tbToast = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function compressImageFile(file, maxW = 480) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = () => resolve("");
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getUniqueCustomers() {
+      const map = new Map();
+      state.orders.forEach(o => {
+        const key = (o.phone || "").replace(/\D/g, "") || o.name.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { key, name: o.name, phone: o.phone, ordersCount: 0, garments: {}, lastOrder: o.createdAt });
+        }
+        const c = map.get(key);
+        c.ordersCount += 1;
+        c.name = o.name;
+        c.garments[o.garment] = o.measurements || {};
+        if (o.createdAt > c.lastOrder) c.lastOrder = o.createdAt;
+      });
+      return Array.from(map.values()).sort((a, b) => b.lastOrder - a.lastOrder);
+    }
+
+    // ==================== PRO LICENSE & EXPIRY ====================
+    function isProActive() {
+      if (!state.user || !state.user.isPro) return false;
+      if (state.user.expiresAt && Date.now() > state.user.expiresAt) {
+        state.user.isPro = false;
+        saveLocalState();
+        return false;
+      }
+      return true;
+    }
+
+    function checkRenewalBanner() {
+      if (!state.user || !state.user.expiresAt) return;
+      const now = Date.now();
+      const daysLeft = Math.ceil((state.user.expiresAt - now) / (1000 * 60 * 60 * 24));
+      if (daysLeft <= 0) {
+        document.getElementById("renewalTitle").textContent = state.lang === "ta" ? "PRO வேலிடிட்டி முடிந்துவிட்டது" : "PRO Plan Expired";
+        document.getElementById("renewalDesc").textContent = state.lang === "ta"
+          ? "உங்கள் 1 வருட PRO பிளான் முடிந்துவிட்டது. உங்கள் பழைய ஆர்டர் & அளவுகள் 100% சேஃபா இருக்கும் — திரும்ப ₹" + state.config.price + " கட்டியவுடன் உடனே ஆக்டிவ் ஆகும்."
+          : "Your 1-year PRO plan has expired. Your saved data is 100% safe — renew now for ₹" + state.config.price + " to reactivate immediately.";
+        document.getElementById("renewalModal").classList.remove("hidden");
+      } else if (daysLeft <= 7) {
+        document.getElementById("renewalTitle").textContent = state.lang === "ta"
+          ? `PRO முடிய இன்னும் ${daysLeft} நாட்கள் உள்ளன`
+          : `PRO Expires in ${daysLeft} Days`;
+        document.getElementById("renewalDesc").textContent = state.lang === "ta"
+          ? "தடையின்றி ஆர்டர் எடுக்க இப்போதே புதுப்பித்துக் கொள்ளுங்கள்."
+          : "Renew now to continue unlimited customer orders without interruption.";
+        document.getElementById("renewalModal").classList.remove("hidden");
+      }
+    }
+
+    async function activateProAuto(refId, source) {
+      if (!state.user) return;
+      const now = Date.now();
+      const expiresAt = now + 365 * 24 * 60 * 60 * 1000;
+      state.user.isPro = true;
+      state.user.expiresAt = expiresAt;
+      saveLocalState();
+
+      if (fbDb && state.user.uid && !state.user.isDemo) {
+        try {
+          await fbDb.collection("tailorbook_licenses").doc(state.user.uid).set({
+            uid: state.user.uid,
+            email: state.user.email || "",
+            shopName: state.user.shopName || "",
+            phone: state.user.shopPhone || "",
+            status: "pro",
+            deviceId: state.deviceId,
+            activatedAt: now,
+            expiresAt: expiresAt,
+            lastPaymentRef: refId
+          }, { merge: true });
+          await fbDb.collection("tailorbook_requests").add({
+            uid: state.user.uid,
+            shopName: state.user.shopName || "",
+            phone: state.user.shopPhone || "",
+            amount: state.config.price,
+            refId: refId,
+            source: source,
+            status: "Auto-Activated",
+            createdAt: now
+          });
+        } catch (e) {}
+      }
+
+      document.getElementById("proModal").classList.add("hidden");
+      document.getElementById("renewalModal").classList.add("hidden");
+      renderAll();
+      showToast(I18N[state.lang].proActivated);
+    }
+
+    // ==================== AUTH & DEMO ====================
+    async function handleGoogleAuth() {
+      if (!fbAuth) {
+        showToast("Live domain needed for Google Sign-In. Starting Demo Mode!");
+        startDemoShop();
+        return;
+      }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const res = await fbAuth.signInWithPopup(provider);
+        const u = res.user;
+        await onAuthSuccess({ uid: u.uid, email: u.email, displayName: u.displayName || "" });
+      } catch (err) {
+        // Fallback smoothly in sandboxed preview
+        showToast(state.lang === "ta" ? "டெமோ மோடு ஓபன் ஆகிறது..." : "Opening Demo Preview...");
+        startDemoShop();
+      }
+    }
+
+    async function onAuthSuccess(authUser) {
+      let existing = state.user && state.user.uid === authUser.uid ? state.user : null;
+      if (!existing && fbDb) {
+        try {
+          const doc = await fbDb.collection("tailorbook_licenses").doc(authUser.uid).get();
+          if (doc.exists) {
+            const d = doc.data();
+            existing = {
+              uid: authUser.uid,
+              email: authUser.email,
+              shopName: d.shopName || "",
+              shopType: d.shopType || "both",
+              shopPhone: d.phone || "",
+              shopArea: d.area || "",
+              isPro: d.status === "pro" && (!d.expiresAt || d.expiresAt > Date.now()),
+              expiresAt: d.expiresAt || null
+            };
+          }
+        } catch (e) {}
+      }
+
+      if (existing && existing.shopName) {
+        state.user = existing;
+        saveLocalState();
+        openMainApp();
+      } else {
+        state.user = { uid: authUser.uid, email: authUser.email, shopName: "", shopType: "ladies", shopPhone: "", shopArea: "", isPro: false, expiresAt: null };
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("setupScreen").classList.remove("hidden");
+      }
+    }
+
+    function startDemoShop() {
+      const today = todayISO();
+      const tmrw = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+      state.user = {
+        uid: "demo_tailor",
+        email: "demo@tailorbook.in",
+        shopName: state.lang === "ta" ? "ஸ்ரீ லட்சுமி டெய்லர்ஸ்" : "Sri Lakshmi Tailors",
+        shopType: "both",
+        shopPhone: "9884334097",
+        shopArea: "Chennai",
+        isPro: false,
+        isDemo: true,
+        expiresAt: null
+      };
+      if (state.orders.length === 0) {
+        state.orders = [
+          {
+            id: "ORD-1042",
+            name: "Priya",
+            phone: "9840123456",
+            garment: "Blouse",
+            measurements: { chest: "36", waist: "30", length: "14.5", sleeve: "6", frontNeck: "6.5", backNeck: "9", shoulder: "14", armhole: "15" },
+            addons: ["Lining", "Piping", "Tassels"],
+            notes: "Boat neck back design with gold piping",
+            deliveryDate: today,
+            status: "Ready",
+            total: 850,
+            paid: 300,
+            fabricImg: "",
+            designImg: "",
+            createdAt: Date.now() - 7200000
+          },
+          {
+            id: "ORD-1045",
+            name: "Karthik",
+            phone: "9840987654",
+            garment: "Shirt",
+            measurements: { chest: "40", waist: "36", length: "28", sleeve: "24", shoulder: "17.5", armhole: "18" },
+            addons: [],
+            notes: "Slim fit collar with pocket",
+            deliveryDate: today,
+            status: "Stitching",
+            total: 650,
+            paid: 200,
+            fabricImg: "",
+            designImg: "",
+            createdAt: Date.now() - 3600000
+          },
+          {
+            id: "ORD-1048",
+            name: "Lakshmi",
+            phone: "9444112233",
+            garment: "Chudidhar",
+            measurements: { chest: "38", waist: "32", hip: "40", length: "42", sleeve: "7", frontNeck: "6", backNeck: "8", bottom: "14" },
+            addons: ["Lining"],
+            notes: "Straight cut with side zip",
+            deliveryDate: tmrw,
+            status: "Cutting",
+            total: 950,
+            paid: 400,
+            fabricImg: "",
+            designImg: "",
+            createdAt: Date.now() - 1800000
+          }
+        ];
+        state.payments = [
+          { id: "PAY-1", orderId: "ORD-1042", name: "Priya", amount: 300, mode: "GPay", date: today, ts: Date.now() - 7000000 },
+          { id: "PAY-2", orderId: "ORD-1045", name: "Karthik", amount: 200, mode: "Cash", date: today, ts: Date.now() - 3500000 }
+        ];
+      }
+      saveLocalState();
+      openMainApp();
+    }
+
+    function openMainApp() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      renderAll();
+      checkRenewalBanner();
+
+      // Check Cashfree redirect ?pro_paid=1
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("pro_paid") === "1" && !isProActive()) {
+          activateProAuto("CASHFREE-REDIRECT-" + Date.now(), "cashfree-redirect");
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== WHATSAPP HELPERS ====================
+    function sendWhatsAppMessage(order, isReadyAlert) {
+      const shop = state.user ? state.user.shopName : "TailorBook Pro";
+      const bal = Math.max(0, (order.total || 0) - (order.paid || 0));
+      const gName = I18N[state.lang].garments[order.garment] || order.garment;
+      let text = "";
+
+      if (state.lang === "ta") {
+        text = isReadyAlert
+          ? `வணக்கம் ${order.name}! 🧵\n*${shop}* — உங்கள் *${gName}* (${order.id}) தைத்து *ரெடி* ஆகிவிட்டது!\n• மொத்தம்: ₹${order.total}\n• அட்வான்ஸ்: ₹${order.paid}\n• மீதி பாக்கி: *₹${bal}*\nகடைக்கு வந்து பெற்றுக்கொள்ளவும். நன்றி!`
+          : `வணக்கம் ${order.name}! 🧵\n*${shop}* — ஆர்டர் ரசீது\n• ஆர்டர் எண்: ${order.id}\n• உடை: ${gName}\n• டெலிவரி தேதி: ${order.deliveryDate}\n• மொத்தம்: ₹${order.total}\n• அட்வான்ஸ்: ₹${order.paid}\n• பாக்கி: *₹${bal}*\nநன்றி!`;
+      } else {
+        text = isReadyAlert
+          ? `Hello ${order.name}! 🧵\n*${shop}* — Your *${gName}* (${order.id}) is *READY* for pickup!\n• Total: ₹${order.total}\n• Paid: ₹${order.paid}\n• Balance Due: *₹${bal}*\nPlease visit our shop to collect. Thank you!`
+          : `Hello ${order.name}! 🧵\n*${shop}* — Order Receipt\n• Order #: ${order.id}\n• Garment: ${gName}\n• Delivery Date: ${order.deliveryDate}\n• Total: ₹${order.total}\n• Advance Paid: ₹${order.paid}\n• Balance Due: *₹${bal}*\nThank you!`;
+      }
+
+      const cleanPhone = (order.phone || "").replace(/\D/g, "");
+      const waUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function applyLanguage(lang) {
+      state.lang = lang;
+      try { localStorage.setItem("tb_lang", lang); } catch (e) {}
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("hdrLangBtn").textContent = lang === "ta" ? "EN" : "தமிழ்";
+      document.getElementById("authLangBtn").textContent = lang === "ta" ? "EN" : "தமிழ்";
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (d[k] !== undefined) el.textContent = d[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        const k = el.getAttribute("data-i18n-ph");
+        if (d[k] !== undefined) el.setAttribute("placeholder", d[k]);
+      });
+
+      if (state.user) renderAll();
+    }
+
+    function renderHeaderAndKpis() {
+      const d = I18N[state.lang];
+      const pro = isProActive();
+      const custCount = getUniqueCustomers().length;
+
+      document.getElementById("hdrShopName").textContent = state.user.shopName || "TailorBook Pro";
+      if (state.user.shopLogo) document.getElementById("hdrLogo").src = state.user.shopLogo;
+
+      const badge = document.getElementById("hdrPlanBadge");
+      badge.textContent = pro ? "PRO" : "FREE";
+      badge.className = pro
+        ? "text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400 text-slate-900 shrink-0"
+        : "text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-300 text-[#4a102a] shrink-0";
+
+      document.getElementById("hdrSubInfo").textContent = pro
+        ? (state.lang === "ta" ? "அன்லிமிடெட் PRO ஆக்டிவ்" : "Unlimited PRO Active")
+        : `${custCount} / ${FREE_MAX_CUSTOMERS} ` + (state.lang === "ta" ? "இலவச கஸ்டமர்கள்" : "Free Customers");
+
+      document.getElementById("hdrProBtn").classList.toggle("hidden", pro);
+      document.getElementById("hdrProPrice").textContent = "₹" + state.config.price;
+      document.getElementById("proModalPrice").textContent = `₹${state.config.price} / ` + (state.lang === "ta" ? "வருடம்" : "Year");
+      document.getElementById("cashfreeProLink").href = state.config.cashfreeUrl;
+
+      const today = todayISO();
+      const pendingCount = state.orders.filter(o => o.status !== "Delivered").length;
+      const readyToday = state.orders.filter(o => o.status === "Ready" || (o.deliveryDate === today && o.status !== "Delivered")).length;
+      const totalBal = state.orders.reduce((s, o) => s + Math.max(0, (o.total || 0) - (o.paid || 0)), 0);
+
+      document.getElementById("kpiPendingVal").textContent = pendingCount;
+      document.getElementById("kpiReadyVal").textContent = readyToday;
+      document.getElementById("kpiBalanceVal").textContent = "₹" + totalBal.toLocaleString("en-IN");
+
+      document.getElementById("custCountSub").textContent = pro
+        ? `${custCount} ` + (state.lang === "ta" ? "கஸ்டமர்கள் (PRO)" : "Customers (PRO)")
+        : `${custCount} / ${FREE_MAX_CUSTOMERS} ` + (state.lang === "ta" ? "இலவச கஸ்டமர்கள்" : "Free Customers");
+
+      document.getElementById("setShopNameVal").textContent = state.user.shopName;
+      document.getElementById("setShopMetaVal").textContent = `${state.user.shopPhone || ""} • ${state.user.shopArea || ""}`;
+      document.getElementById("setLicenseBadge").textContent = pro
+        ? `PRO (${new Date(state.user.expiresAt).toLocaleDateString()})`
+        : `FREE (${custCount}/${FREE_MAX_CUSTOMERS})`;
+    }
+
+    function statusLabel(st) {
+      const d = I18N[state.lang];
+      if (st === "Cutting") return d.stCutting;
+      if (st === "Stitching") return d.stStitching;
+      if (st === "Ready") return d.stReady;
+      return d.stDelivered;
+    }
+
+    function statusBadgeClass(st) {
+      if (st === "Ready") return "bg-emerald-100 text-emerald-800 border-emerald-200";
+      if (st === "Stitching") return "bg-amber-100 text-amber-800 border-amber-200";
+      if (st === "Delivered") return "bg-slate-100 text-slate-600 border-slate-200";
+      return "bg-sky-100 text-sky-800 border-sky-200";
+    }
+
+    function buildOrderCardHtml(o) {
+      const d = I18N[state.lang];
+      const bal = Math.max(0, (o.total || 0) - (o.paid || 0));
+      const gName = d.garments[o.garment] || o.garment;
+      const measEntries = Object.entries(o.measurements || {}).filter(([, v]) => String(v).trim() !== "").slice(0, 4);
+      const nextIdx = STATUS_FLOW.indexOf(o.status) + 1;
+      const nextSt = nextIdx < STATUS_FLOW.length ? STATUS_FLOW[nextIdx] : null;
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-sm text-[#4a102a]">${o.id} • ${o.name}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-[#4a102a]">${gName}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
+                <span>${o.phone}</span>
+                <span>•</span>
+                <span class="text-emerald-700 font-bold">${d.lblDelivery}: ${o.deliveryDate}</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border ${statusBadgeClass(o.status)} shrink-0">${statusLabel(o.status)}</span>
+          </div>
+
+          ${(o.fabricImg || o.designImg) ? `
+            <div class="flex items-center gap-2">
+              ${o.fabricImg ? `<img src="${o.fabricImg}" alt="Fabric" class="w-16 h-16 rounded-xl object-cover border border-amber-200" />` : ""}
+              ${o.designImg ? `<img src="${o.designImg}" alt="Design" class="w-16 h-16 rounded-xl object-cover border border-amber-200" />` : ""}
+              ${o.notes ? `<p class="text-xs text-slate-600 line-clamp-2 flex-1">${o.notes}</p>` : ""}
+            </div>
+          ` : (o.notes ? `<p class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl">${o.notes}</p>` : "")}
+
+          ${measEntries.length ? `
+            <div class="flex flex-wrap gap-1.5">
+              ${measEntries.map(([k, v]) => `
+                <span class="px-2.5 py-1 rounded-lg bg-[#fdfbf7] border border-amber-200/80 text-[11px] font-bold text-[#4a102a]">
+                  ${d.measLabels[k] || k}: <span class="font-black">${v}"</span>
+                </span>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <!-- Status Progress Bar -->
+          <div class="flex items-center justify-between gap-1 text-[10px] font-bold bg-slate-50 rounded-xl p-2">
+            ${STATUS_FLOW.map((st, idx) => {
+              const curIdx = STATUS_FLOW.indexOf(o.status);
+              const done = idx <= curIdx;
+              return `<span class="px-2 py-0.5 rounded-md ${done ? "plum-bg text-white" : "text-slate-400"}">${statusLabel(st)}</span>`;
+            }).join('<span class="text-slate-300">→</span>')}
+          </div>
+
+          <!-- Billing Strip -->
+          <div class="flex items-center justify-between bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 text-xs font-extrabold text-[#4a102a]">
+            <span>${d.lblTotal} ₹${o.total}</span>
+            <span>${d.lblAdv} ₹${o.paid}</span>
+            <span class="${bal > 0 ? "text-rose-700" : "text-emerald-700"}">${d.lblBal} ₹${bal}</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${nextSt ? `<button type="button" data-advance="${o.id}" class="ord-adv-btn flex-1 py-2 px-2.5 rounded-xl plum-bg text-white text-[11px] font-extrabold">→ ${statusLabel(nextSt)}</button>` : ""}
+            ${bal > 0 ? `<button type="button" data-collect="${o.id}" class="ord-col-btn py-2 px-3 rounded-xl gold-btn text-[11px] font-extrabold">${d.btnCollect}</button>` : ""}
+            <button type="button" data-wa-bill="${o.id}" class="ord-bill-btn py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">${d.btnWaBill}</button>
+            <button type="button" data-wa-ready="${o.id}" class="ord-ready-btn py-2 px-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">${d.btnWaReady}</button>
+            <button type="button" data-edit="${o.id}" class="ord-edit-btn p-2 rounded-xl bg-slate-100 text-slate-700" aria-label="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-del="${o.id}" class="ord-del-btn p-2 rounded-xl bg-rose-50 text-rose-600" aria-label="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindOrderCardEvents(container) {
+      container.querySelectorAll(".ord-adv-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const o = state.orders.find(x => x.id === btn.getAttribute("data-advance"));
+          if (!o) return;
+          const idx = STATUS_FLOW.indexOf(o.status);
+          if (idx < STATUS_FLOW.length - 1) {
+            o.status = STATUS_FLOW[idx + 1];
+            saveLocalState();
+            renderAll();
+          }
+        });
+      });
+      container.querySelectorAll(".ord-col-btn").forEach(btn => {
+        btn.addEventListener("click", () => openPayModal(btn.getAttribute("data-collect")));
+      });
+      container.querySelectorAll(".ord-bill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const o = state.orders.find(x => x.id === btn.getAttribute("data-wa-bill"));
+          if (o) sendWhatsAppMessage(o, false);
+        });
+      });
+      container.querySelectorAll(".ord-ready-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const o = state.orders.find(x => x.id === btn.getAttribute("data-wa-ready"));
+          if (o) sendWhatsAppMessage(o, true);
+        });
+      });
+      container.querySelectorAll(".ord-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const o = state.orders.find(x => x.id === btn.getAttribute("data-edit"));
+          if (o) openOrderModal(o);
+        });
+      });
+      container.querySelectorAll(".ord-del-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-del");
+          if (state.deleteConfirmId === id) {
+            state.orders = state.orders.filter(x => x.id !== id);
+            state.deleteConfirmId = null;
+            saveLocalState();
+            renderAll();
+            showToast(I18N[state.lang].deleted);
+          } else {
+            state.deleteConfirmId = id;
+            showToast(I18N[state.lang].delConfirm);
+          }
+        });
+      });
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
+      const list = document.getElementById("ordersList");
+      const filtered = state.orders
+        .filter(o => !q || o.name.toLowerCase().includes(q) || o.phone.includes(q) || o.id.toLowerCase().includes(q))
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">${I18N[state.lang].emptyOrders}</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(buildOrderCardHtml).join("");
+      bindOrderCardEvents(list);
+    }
+
+    function renderTracker() {
+      const d = I18N[state.lang];
+      const today = todayISO();
+      document.getElementById("trackerTodayDate").textContent = today;
+
+      const pills = [
+        { k: "today", lbl: d.fltToday, count: state.orders.filter(o => o.deliveryDate === today && o.status !== "Delivered").length },
+        { k: "Cutting", lbl: d.stCutting, count: state.orders.filter(o => o.status === "Cutting").length },
+        { k: "Stitching", lbl: d.stStitching, count: state.orders.filter(o => o.status === "Stitching").length },
+        { k: "Ready", lbl: d.stReady, count: state.orders.filter(o => o.status === "Ready").length },
+        { k: "Delivered", lbl: d.stDelivered, count: state.orders.filter(o => o.status === "Delivered").length }
+      ];
+
+      const pillBox = document.getElementById("statusFilterPills");
+      pillBox.innerHTML = pills.map(p => `
+        <button type="button" data-sf="${p.k}" class="sf-btn px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 border transition ${
+          state.trackerFilter === p.k ? "plum-bg text-white border-[#4a102a]" : "bg-white text-slate-700 border-slate-200"
+        }">${p.lbl} (${p.count})</button>
+      `).join("");
+
+      pillBox.querySelectorAll(".sf-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.trackerFilter = btn.getAttribute("data-sf");
+          renderTracker();
+        });
+      });
+
+      const list = document.getElementById("trackerList");
+      const filtered = state.orders.filter(o => {
+        if (state.trackerFilter === "today") return o.deliveryDate === today && o.status !== "Delivered";
+        return o.status === state.trackerFilter;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">${d.emptyTracker}</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(buildOrderCardHtml).join("");
+      bindOrderCardEvents(list);
+    }
+
+    function renderCustomers() {
+      const d = I18N[state.lang];
+      const q = (document.getElementById("custSearch").value || "").trim().toLowerCase();
+      const custs = getUniqueCustomers().filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+      const box = document.getElementById("customersList");
+
+      if (!custs.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">${d.emptyCustomers}</div>`;
+        return;
+      }
+
+      box.innerHTML = custs.map(c => {
+        const garmentsList = Object.keys(c.garments).map(g => d.garments[g] || g).join(", ");
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-black text-sm text-[#4a102a] truncate">${c.name}</div>
+              <div class="text-xs text-slate-500">${c.phone} • ${c.ordersCount} ${d.navOrders}</div>
+              <div class="text-[11px] text-amber-800 font-bold mt-1 truncate">${garmentsList}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="tel:+91${(c.phone || "").replace(/\D/g, "")}" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" aria-label="Call"><i data-lucide="phone" class="w-4 h-4"></i></a>
+              <button type="button" data-repeat-phone="${c.phone}" data-repeat-name="${c.name}" class="cust-repeat-btn px-3 py-2 rounded-xl gold-btn font-extrabold text-xs">${d.btnRepeatOrder}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".cust-repeat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openOrderModal(null, { name: btn.getAttribute("data-repeat-name"), phone: btn.getAttribute("data-repeat-phone") });
+        });
+      });
+    }
+
+    function renderAccounts() {
+      const d = I18N[state.lang];
+      const today = todayISO();
+      const todayCash = state.payments.filter(p => p.date === today && p.mode === "Cash").reduce((s, p) => s + p.amount, 0);
+      const todayGpay = state.payments.filter(p => p.date === today && p.mode === "GPay").reduce((s, p) => s + p.amount, 0);
+      const totalPending = state.orders.reduce((s, o) => s + Math.max(0, (o.total || 0) - (o.paid || 0)), 0);
+
+      document.getElementById("accCashVal").textContent = "₹" + todayCash.toLocaleString("en-IN");
+      document.getElementById("accGpayVal").textContent = "₹" + todayGpay.toLocaleString("en-IN");
+      document.getElementById("accPendingVal").textContent = "₹" + totalPending.toLocaleString("en-IN");
+
+      const pendingOrders = state.orders.filter(o => (o.total || 0) - (o.paid || 0) > 0);
+      const pBox = document.getElementById("pendingAccList");
+      if (!pendingOrders.length) {
+        pBox.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-emerald-700 font-bold">${d.emptyPending}</div>`;
+      } else {
+        pBox.innerHTML = pendingOrders.map(o => {
+          const bal = (o.total || 0) - (o.paid || 0);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-[#4a102a]">${o.id} • ${o.name}</div>
+                <div class="text-xs text-slate-500">${d.lblTotal} ₹${o.total} • ${d.lblAdv} ₹${o.paid}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-black text-sm text-rose-700">₹${bal}</span>
+                <button type="button" data-acc-pay="${o.id}" class="acc-pay-btn px-3 py-1.5 rounded-xl gold-btn font-extrabold text-xs">${d.btnCollect}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        pBox.querySelectorAll(".acc-pay-btn").forEach(btn => {
+          btn.addEventListener("click", () => openPayModal(btn.getAttribute("data-acc-pay")));
+        });
+      }
+
+      const hBox = document.getElementById("paymentsHistoryList");
+      const recent = [...state.payments].sort((a, b) => b.ts - a.ts).slice(0, 15);
+      if (!recent.length) {
+        hBox.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-slate-500">${d.emptyPayments}</div>`;
+      } else {
+        hBox.innerHTML = recent.map(p => `
+          <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-extrabold text-slate-800">${p.name}</span>
+              <span class="text-slate-400"> (${p.orderId}) • ${p.date}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md font-bold ${p.mode === "GPay" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${p.mode}</span>
+              <span class="font-black text-[#4a102a]">₹${p.amount}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderAll() {
+      renderHeaderAndKpis();
+      renderOrders();
+      renderTracker();
+      renderCustomers();
+      renderAccounts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== ORDER MODAL LOGIC ====================
+    function renderOrderModalDynamic(prefillMeas = {}) {
+      const d = I18N[state.lang];
+      const shopType = state.user ? state.user.shopType : "both";
+      const availGarments = shopType === "ladies"
+        ? ["Blouse", "Chudidhar", "Kurti"]
+        : shopType === "gents"
+          ? ["Shirt", "Pant"]
+          : ["Blouse", "Chudidhar", "Kurti", "Shirt", "Pant"];
+
+      if (!availGarments.includes(state.selectedGarment)) state.selectedGarment = availGarments[0];
+
+      const gBox = document.getElementById("garmentPills");
+      gBox.innerHTML = availGarments.map(g => `
+        <button type="button" data-g="${g}" class="g-pill px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+          state.selectedGarment === g ? "plum-bg text-white border-[#4a102a]" : "bg-white text-slate-700 border-slate-200"
+        }">${d.garments[g]}</button>
+      `).join("");
+
+      gBox.querySelectorAll(".g-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedGarment = btn.getAttribute("data-g");
+          const phone = document.getElementById("ordPhone").value.replace(/\D/g, "");
+          const existing = getUniqueCustomers().find(c => c.phone.replace(/\D/g, "") === phone);
+          const autoM = existing && existing.garments[state.selectedGarment] ? existing.garments[state.selectedGarment] : {};
+          renderOrderModalDynamic(autoM);
+        });
+      });
+
+      const fields = GARMENT_FIELDS[state.selectedGarment] || GARMENT_FIELDS.Blouse;
+      document.getElementById("measFieldsGrid").innerHTML = fields.map(f => `
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${d.measLabels[f] || f}</label>
+          <input type="text" data-mkey="${f}" value="${prefillMeas[f] || ""}" placeholder="0" class="meas-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold text-[#4a102a]" />
+        </div>
+      `).join("");
+
+      const addonsBox = document.getElementById("addonChips");
+      addonsBox.innerHTML = Object.keys(d.addons).map(k => {
+        const active = state.selectedAddons.includes(k);
+        return `
+          <button type="button" data-addon="${k}" class="addon-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+            active ? "plum-bg text-white border-[#4a102a]" : "bg-slate-50 text-slate-600 border-slate-200"
+          }">${d.addons[k]}${active ? " ✓" : ""}</button>
+        `;
+      }).join("");
+
+      addonsBox.querySelectorAll(".addon-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-addon");
+          if (state.selectedAddons.includes(k)) state.selectedAddons = state.selectedAddons.filter(x => x !== k);
+          else state.selectedAddons.push(k);
+          const curMeas = {};
+          document.querySelectorAll(".meas-inp").forEach(i => curMeas[i.getAttribute("data-mkey")] = i.value);
+          renderOrderModalDynamic(curMeas);
+        });
+      });
+    }
+
+    function openOrderModal(editOrder = null, repeatCust = null) {
+      const d = I18N[state.lang];
+      document.getElementById("savedMeasBanner").classList.add("hidden");
+      state.tempFabricImg = "";
+      state.tempDesignImg = "";
+      document.getElementById("previewFabricImg").classList.add("hidden");
+      document.getElementById("previewDesignImg").classList.add("hidden");
+
+      if (editOrder) {
+        document.getElementById("orderModalTitle").textContent = d.modalEditOrder;
+        document.getElementById("ordEditId").value = editOrder.id;
+        document.getElementById("ordPhone").value = editOrder.phone;
+        document.getElementById("ordName").value = editOrder.name;
+        document.getElementById("ordNotes").value = editOrder.notes || "";
+        document.getElementById("ordDelivery").value = editOrder.deliveryDate;
+        document.getElementById("ordTotal").value = editOrder.total;
+        document.getElementById("ordAdvance").value = editOrder.paid;
+        state.selectedGarment = editOrder.garment;
+        state.selectedAddons = [...(editOrder.addons || [])];
+        if (editOrder.fabricImg) {
+          state.tempFabricImg = editOrder.fabricImg;
+          const img = document.getElementById("previewFabricImg");
+          img.src = editOrder.fabricImg; img.classList.remove("hidden");
+        }
+        if (editOrder.designImg) {
+          state.tempDesignImg = editOrder.designImg;
+          const img = document.getElementById("previewDesignImg");
+          img.src = editOrder.designImg; img.classList.remove("hidden");
+        }
+        renderOrderModalDynamic(editOrder.measurements || {});
+      } else {
+        document.getElementById("orderModalTitle").textContent = d.modalNewOrder;
+        document.getElementById("ordEditId").value = "";
+        document.getElementById("ordPhone").value = repeatCust ? repeatCust.phone : "";
+        document.getElementById("ordName").value = repeatCust ? repeatCust.name : "";
+        document.getElementById("ordNotes").value = "";
+        document.getElementById("ordDelivery").value = new Date(Date.now() + 2 * 86400000).toISOString().split("T")[0];
+        document.getElementById("ordTotal").value = "";
+        document.getElementById("ordAdvance").value = "0";
+        state.selectedAddons = [];
+        let autoM = {};
+        if (repeatCust) {
+          const existing = getUniqueCustomers().find(c => c.phone.replace(/\D/g, "") === repeatCust.phone.replace(/\D/g, ""));
+          if (existing) {
+            const firstG = Object.keys(existing.garments)[0];
+            if (firstG) {
+              state.selectedGarment = firstG;
+              autoM = existing.garments[firstG] || {};
+              document.getElementById("savedMeasBanner").classList.remove("hidden");
+            }
+          }
+        }
+        renderOrderModalDynamic(autoM);
+      }
+      document.getElementById("orderModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openPayModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const bal = Math.max(0, (o.total || 0) - (o.paid || 0));
+      const d = I18N[state.lang];
+      document.getElementById("payOrderId").value = o.id;
+      document.getElementById("payAmount").value = bal;
+      document.getElementById("payOrderSummary").innerHTML = `
+        <div class="font-black text-[#4a102a]">${o.id} • ${o.name}</div>
+        <div class="text-slate-600">${d.lblTotal}: ₹${o.total} • ${d.lblAdv}: ₹${o.paid} • <strong class="text-rose-700">${d.lblBal}: ₹${bal}</strong></div>
+      `;
+      document.getElementById("payModal").classList.remove("hidden");
+    }
+
+    // ==================== INIT & EVENT BINDINGS ====================
+    function init() {
+      loadLocalState();
+      document.getElementById("deviceIdText").textContent = "Device: " + state.deviceId;
+
+      // Register Service Worker only on live HTTPS origin (PWABuilder ready)
+      if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.includes("googleusercontent")) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+
+      // Capture PWA Install Prompt
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        state.deferredPrompt = e;
+        document.getElementById("installBanner").classList.remove("hidden");
+      });
+
+      const triggerInstall = async () => {
+        if (state.deferredPrompt) {
+          state.deferredPrompt.prompt();
+          await state.deferredPrompt.userChoice;
+          state.deferredPrompt = null;
+          document.getElementById("installBanner").classList.add("hidden");
+        } else {
+          showToast(state.lang === "ta" ? "Chrome மெனு (⋮) → Add to Home Screen தொடவும்" : "Tap Chrome Menu (⋮) → Add to Home Screen");
+        }
+      };
+      document.getElementById("btnInstallPwa").addEventListener("click", triggerInstall);
+      document.getElementById("btnSettingsInstall").addEventListener("click", triggerInstall);
+
+      // Language toggles
+      document.getElementById("authLangBtn").addEventListener("click", () => applyLanguage(state.lang === "ta" ? "en" : "ta"));
+      document.getElementById("hdrLangBtn").addEventListener("click", () => applyLanguage(state.lang === "ta" ? "en" : "ta"));
+
+      // Auth buttons
+      document.getElementById("btnGoogleSignUp").addEventListener("click", handleGoogleAuth);
+      document.getElementById("btnGoogleSignIn").addEventListener("click", handleGoogleAuth);
+      document.getElementById("btnDemoPreview").addEventListener("click", startDemoShop);
+
+      // Setup type buttons
+      document.querySelectorAll(".setup-type-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedSetupType = btn.getAttribute("data-type");
+          document.querySelectorAll(".setup-type-btn").forEach(b => {
+            b.className = "setup-type-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs transition";
+          });
+          btn.className = "setup-type-btn py-2.5 px-2 rounded-xl border-2 border-[#4a102a] bg-rose-50 text-[#4a102a] font-extrabold text-xs transition";
+        });
+      });
+
+      document.getElementById("stLogoInput").addEventListener("change", async (e) => {
+        state.tempShopLogo = await compressImageFile(e.target.files[0], 240);
+      });
+
+      document.getElementById("shopSetupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        state.user.shopName = document.getElementById("stShopName").value.trim();
+        state.user.shopType = state.selectedSetupType;
+        state.user.shopPhone = document.getElementById("stPhone").value.trim();
+        state.user.shopArea = document.getElementById("stArea").value.trim();
+        if (state.tempShopLogo) state.user.shopLogo = state.tempShopLogo;
+        saveLocalState();
+
+        if (fbDb && state.user.uid && !state.user.isDemo) {
+          try {
+            await fbDb.collection("tailorbook_licenses").doc(state.user.uid).set({
+              uid: state.user.uid,
+              email: state.user.email || "",
+              shopName: state.user.shopName,
+              shopType: state.user.shopType,
+              phone: state.user.shopPhone,
+              area: state.user.shopArea,
+              deviceId: state.deviceId,
+              status: state.user.isPro ? "pro" : "free",
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {}
+        }
+        openMainApp();
+      });
+
+      // Bottom nav tabs
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          state.activeTab = target;
+          document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+          document.getElementById(target).classList.remove("hidden");
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("text-amber-300", "font-bold"));
+          btn.classList.add("text-amber-300", "font-bold");
+          renderAll();
+        });
+      });
+
+      // Searches
+      document.getElementById("orderSearch").addEventListener("input", renderOrders);
+      document.getElementById("custSearch").addEventListener("input", renderCustomers);
+
+      // Open New Order
+      document.getElementById("btnOpenNewOrder").addEventListener("click", () => openOrderModal());
+      document.getElementById("btnCustNewOrder").addEventListener("click", () => openOrderModal());
+
+      // Auto-load measurements when phone typed
+      document.getElementById("ordPhone").addEventListener("input", (e) => {
+        const clean = e.target.value.replace(/\D/g, "");
+        if (clean.length === 10) {
+          const existing = getUniqueCustomers().find(c => c.phone.replace(/\D/g, "") === clean);
+          if (existing) {
+            document.getElementById("ordName").value = existing.name;
+            const autoM = existing.garments[state.selectedGarment] || Object.values(existing.garments)[0] || {};
+            document.getElementById("savedMeasBanner").classList.remove("hidden");
+            renderOrderModalDynamic(autoM);
+          }
+        }
+      });
+
+      // Photo uploads
+      document.getElementById("ordFabricPhoto").addEventListener("change", async (e) => {
+        const dataUrl = await compressImageFile(e.target.files[0], 480);
+        if (dataUrl) {
+          state.tempFabricImg = dataUrl;
+          const img = document.getElementById("previewFabricImg");
+          img.src = dataUrl; img.classList.remove("hidden");
+        }
+      });
+      document.getElementById("ordDesignPhoto").addEventListener("change", async (e) => {
+        const dataUrl = await compressImageFile(e.target.files[0], 480);
+        if (dataUrl) {
+          state.tempDesignImg = dataUrl;
+          const img = document.getElementById("previewDesignImg");
+          img.src = dataUrl; img.classList.remove("hidden");
+        }
+      });
+
+      // Advance payment mode buttons
+      document.querySelectorAll(".adv-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedAdvMode = btn.getAttribute("data-mode");
+          document.querySelectorAll(".adv-mode-btn").forEach(b => {
+            b.className = "adv-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700";
+          });
+          btn.className = "adv-mode-btn px-3 py-1 rounded-lg text-xs font-extrabold plum-bg text-white";
+        });
+      });
+
+      // Save Order Form (enforces 20 FREE customer limit!)
+      document.getElementById("orderForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("ordEditId").value;
+        const phone = document.getElementById("ordPhone").value.trim();
+        const name = document.getElementById("ordName").value.trim();
+        const cleanPhone = phone.replace(/\D/g, "");
+
+        // Check 20 Free customer limit for brand-new unique customers
+        if (!editId && !isProActive()) {
+          const existingCusts = getUniqueCustomers();
+          const alreadyExists = existingCusts.some(c => c.phone.replace(/\D/g, "") === cleanPhone);
+          if (!alreadyExists && existingCusts.length >= FREE_MAX_CUSTOMERS) {
+            document.getElementById("orderModal").classList.add("hidden");
+            document.getElementById("proModal").classList.remove("hidden");
+            showToast(I18N[state.lang].limitReached);
+            return;
+          }
+        }
+
+        const measurements = {};
+        document.querySelectorAll(".meas-inp").forEach(inp => {
+          const val = inp.value.trim();
+          if (val) measurements[inp.getAttribute("data-mkey")] = val;
+        });
+
+        const total = parseInt(document.getElementById("ordTotal").value, 10) || 0;
+        const advance = parseInt(document.getElementById("ordAdvance").value, 10) || 0;
+        const deliveryDate = document.getElementById("ordDelivery").value;
+        const notes = document.getElementById("ordNotes").value.trim();
+
+        if (editId) {
+          const idx = state.orders.findIndex(x => x.id === editId);
+          if (idx >= 0) {
+            state.orders[idx] = Object.assign(state.orders[idx], {
+              name, phone, garment: state.selectedGarment, measurements,
+              addons: [...state.selectedAddons], notes, deliveryDate, total, paid: advance,
+              fabricImg: state.tempFabricImg || state.orders[idx].fabricImg,
+              designImg: state.tempDesignImg || state.orders[idx].designImg
+            });
+          }
+        } else {
+          const nextNum = 1049 + state.orders.length;
+          const newId = "ORD-" + nextNum;
+          state.orders.unshift({
+            id: newId, name, phone, garment: state.selectedGarment, measurements,
+            addons: [...state.selectedAddons], notes, deliveryDate, status: "Cutting",
+            total, paid: advance, fabricImg: state.tempFabricImg, designImg: state.tempDesignImg,
+            createdAt: Date.now()
+          });
+          if (advance > 0) {
+            state.payments.unshift({
+              id: "PAY-" + Date.now(), orderId: newId, name, amount: advance,
+              mode: state.selectedAdvMode, date: todayISO(), ts: Date.now()
+            });
+          }
+        }
+
+        saveLocalState();
+        document.getElementById("orderModal").classList.add("hidden");
+        renderAll();
+        showToast(I18N[state.lang].orderSaved);
+      });
+
+      // Collect Balance Modal
+      document.querySelectorAll(".pay-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedPayMode = btn.getAttribute("data-pmode");
+          document.querySelectorAll(".pay-mode-btn").forEach(b => {
+            b.className = "pay-mode-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs";
+          });
+          btn.className = "pay-mode-btn py-2.5 rounded-xl plum-bg text-white font-extrabold text-xs";
+        });
+      });
+
+      document.getElementById("payForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("payOrderId").value;
+        const amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
+        const o = state.orders.find(x => x.id === id);
+        if (!o || amt <= 0) return;
+        o.paid = (o.paid || 0) + amt;
+        state.payments.unshift({
+          id: "PAY-" + Date.now(), orderId: o.id, name: o.name, amount: amt,
+          mode: state.selectedPayMode, date: todayISO(), ts: Date.now()
+        });
+        saveLocalState();
+        document.getElementById("payModal").classList.add("hidden");
+        renderAll();
+        showToast(I18N[state.lang].paidSaved);
+      });
+
+      // PRO Modal & Renewal
+      document.getElementById("hdrProBtn").addEventListener("click", () => document.getElementById("proModal").classList.remove("hidden"));
+      document.getElementById("btnRenewNow").addEventListener("click", () => {
+        document.getElementById("renewalModal").classList.add("hidden");
+        document.getElementById("proModal").classList.remove("hidden");
+      });
+      document.getElementById("utrActivateForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ref = document.getElementById("utrInput").value.trim().toUpperCase();
+        if (ref.length >= 6) activateProAuto(ref, "utr-manual");
+      });
+
+      // Settings: Edit Shop, Export, Import, Logout
+      document.getElementById("btnEditShop").addEventListener("click", () => {
+        document.getElementById("stShopName").value = state.user.shopName || "";
+        document.getElementById("stPhone").value = state.user.shopPhone || "";
+        document.getElementById("stArea").value = state.user.shopArea || "";
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("setupScreen").classList.remove("hidden");
+      });
+
+      document.getElementById("btnExportBackup").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ user: state.user, orders: state.orders, payments: state.payments }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `tailorbook_backup_${todayISO()}.json`;
+        a.click();
+      });
+
+      document.getElementById("importBackupInput").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.orders)) state.orders = data.orders;
+            if (Array.isArray(data.payments)) state.payments = data.payments;
+            saveLocalState();
+            renderAll();
+            showToast("Backup restored!");
+          } catch (err) {
+            showToast("Invalid JSON file");
+          }
+        };
+        r.readAsText(f);
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", () => {
+        if (fbAuth) try { fbAuth.signOut(); } catch (e) {}
+        state.user = null;
+        saveLocalState();
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+      });
+
+      // Admin Modal
+      document.getElementById("openAdminLoginBtn").addEventListener("click", () => {
+        document.getElementById("adminModal").classList.remove("hidden");
+      });
+      document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const ph = document.getElementById("admPhone").value.trim();
+        const pin = document.getElementById("admPin").value.trim();
+        const h = await sha256(pin);
+        if (ph === ADMIN_PHONE && h === ADMIN_PIN_HASH) {
+          document.getElementById("adminLoginForm").classList.add("hidden");
+          document.getElementById("adminBody").classList.remove("hidden");
+          document.getElementById("admPrice").value = state.config.price;
+          document.getElementById("admCashfreeUrl").value = state.config.cashfreeUrl;
+          loadAdminShops();
+        } else {
+          showToast("Invalid Admin Credentials");
+        }
+      });
+      document.getElementById("adminCfgForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        state.config.price = parseInt(document.getElementById("admPrice").value, 10) || 299;
+        state.config.cashfreeUrl = document.getElementById("admCashfreeUrl").value.trim();
+        saveLocalState();
+        if (fbDb) {
+          try { await fbDb.collection("tailorbook_config").doc("settings").set(state.config, { merge: true }); } catch (err) {}
+        }
+        showToast("Config Saved!");
+      });
+
+      // Close modal buttons
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => document.getElementById(btn.getAttribute("data-close")).classList.add("hidden"));
+      });
+
+      applyLanguage(state.lang);
+
+      // Persistent Auto-Login! If already logged in & shop set up, go straight inside!
+      if (state.user && state.user.shopName) {
+        openMainApp();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function loadAdminShops() {
+      const box = document.getElementById("adminShopsList");
+      if (!fbDb) { box.textContent = "Offline / Demo Mode"; return; }
+      try {
+        const snap = await fbDb.collection("tailorbook_licenses").limit(50).get();
+        if (snap.empty) { box.textContent = "No shops registered yet."; return; }
+        box.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+            <div><div class="font-bold text-slate-900">${d.shopName || d.email}</div><div class="text-[11px]">${d.phone || ""} • ${d.status || "free"}</div></div>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        box.textContent = "Connect Firestore rules for tailorbook_licenses to view live shops.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
