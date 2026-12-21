@@ -527,7 +527,7 @@
         <div id="proModalPrice" class="text-3xl font-black text-amber-300">₹299 / Year</div>
       </div>
 
-      <a id="cashfreeProLink" href="https://payments.cashfree.com/forms?code=tailorbook-pro" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg">
+      <a id="cashfreeProLink" href="https://payments.cashfree.com/forms/tailorbook-pro" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg">
         <i data-lucide="credit-card" class="w-4 h-4"></i>
         <span data-i18n="btnPayNow">Pay ₹299 via Cashfree / UPI</span>
       </a>
@@ -580,7 +580,7 @@
             <input id="admPrice" type="number" value="299" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
             <button type="submit" class="py-2 rounded-xl gold-btn font-extrabold text-xs">Save Config</button>
           </div>
-          <input id="admCashfreeUrl" type="url" value="https://payments.cashfree.com/forms?code=tailorbook-pro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input id="admCashfreeUrl" type="url" value="https://payments.cashfree.com/forms/tailorbook-pro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </form>
         <div class="space-y-2">
           <div class="text-xs font-extrabold text-slate-700">Registered Tailor Shops (Cloud)</div>
@@ -625,7 +625,7 @@
       user: null, // { uid, email, shopName, shopType, shopPhone, shopArea, shopLogo, isPro, expiresAt }
       orders: [],
       payments: [],
-      config: { price: 299, cashfreeUrl: "https://payments.cashfree.com/forms?code=tailorbook-pro" },
+      config: { price: 299, cashfreeUrl: "https://payments.cashfree.com/forms/tailorbook-pro" },
       activeTab: "tabOrders",
       trackerFilter: "today",
       selectedSetupType: "ladies",
