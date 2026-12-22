@@ -1074,7 +1074,10 @@
       box.classList.remove("hidden");
     }
 
+    let googleAuthBusy = false;
+
     async function handleGoogleAuth() {
+      if (googleAuthBusy) return;
       const errBox = document.getElementById("authErrorBox");
       if (errBox) errBox.classList.add("hidden");
 
@@ -1085,6 +1088,12 @@
         return;
       }
 
+      const b1 = document.getElementById("btnGoogleSignUp");
+      const b2 = document.getElementById("btnGoogleSignIn");
+      googleAuthBusy = true;
+      if (b1) { b1.disabled = true; b1.classList.add("opacity-60"); }
+      if (b2) { b2.disabled = true; b2.classList.add("opacity-60"); }
+
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
 
@@ -1094,7 +1103,10 @@
         await onAuthSuccess({ uid: u.uid, email: u.email, displayName: u.displayName || "" });
       } catch (err) {
         const code = err && err.code ? err.code : "";
-        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        if (code === "auth/cancelled-popup-request") {
+          // Harmless double-tap / prior popup closed; ignore quietly
+          return;
+        } else if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
           try {
             await fbAuth.signInWithRedirect(provider);
             return;
@@ -1114,6 +1126,10 @@
             ? "Google Login எரர்: " + (err.message || code)
             : "Google Sign-In error: " + (err.message || code));
         }
+      } finally {
+        googleAuthBusy = false;
+        if (b1) { b1.disabled = false; b1.classList.remove("opacity-60"); }
+        if (b2) { b2.disabled = false; b2.classList.remove("opacity-60"); }
       }
     }
 
